@@ -34,7 +34,7 @@ struct HomeView: View {
             .padding(.bottom, 24)
             .animation(.snappy, value: engine.suggestion)
         }
-        .background(GlassBackdrop(tints: engine.rightNow.map { Color(hex: $0.sound.tint) }))
+        .background(GlassBackdrop(listening: engine.isListening))
         .navigationTitle("Earshot")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

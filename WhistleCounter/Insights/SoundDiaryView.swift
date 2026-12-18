@@ -126,7 +126,7 @@ struct InsightsLinks: View {
     private var card: some View {
         Card(padding: 0) {
             VStack(spacing: 0) {
-                link("Trends", detail: "Top sounds over your last 14 sessions", symbol: "chart.bar.fill", tint: 0x5856D6) {
+                link("Trends", detail: "Top sounds over your last 14 sessions", symbol: "chart.bar.fill", tint: 0x5E5CE6) {
                     TrendsView(engine: engine)
                 }
                 Divider().padding(.leading, 62)

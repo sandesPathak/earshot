@@ -64,35 +64,37 @@ extension View {
     }
 }
 
-/// Soft colour behind the glass: glass needs something to blur. The blobs drift toward the
-/// colours of what's being heard, so the whole screen hints at the room.
+/// Soft colour behind the glass: glass needs something to blur. A fixed, calm palette of sky
+/// blue, aqua and periwinkle, so the sound colours stay on the icons where they mean something.
+/// While listening the aqua comes forward a little, a quiet sign the app is awake.
 struct GlassBackdrop: View {
-    var tints: [Color] = []
+    var listening = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let base = Color(hex: 0xEEF1F7)
-    private static let defaults = [Theme.accent, Color(hex: 0x5AC8FA), Color(hex: 0xAF52DE)]
+    private static let base = Color(hex: 0xF2F5F9)
+    private static let sky = Color(hex: 0x7DB9FF)
+    private static let aqua = Color(hex: 0x5FD4D0)
+    private static let periwinkle = Color(hex: 0xA9B8FF)
 
     var body: some View {
-        let colors = (tints + Self.defaults).prefix(3).map { $0 }
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {
                 Self.base
-                blob(colors[0], size: w * 1.1).offset(x: -w * 0.35, y: -h * 0.32)
-                blob(colors[1], size: w * 0.9).offset(x: w * 0.42, y: -h * 0.05)
-                blob(colors[2], size: w * 1.0).offset(x: -w * 0.15, y: h * 0.38)
+                blob(Self.sky, size: w * 1.1, opacity: 0.30).offset(x: -w * 0.35, y: -h * 0.32)
+                blob(Self.aqua, size: w * 0.95, opacity: listening ? 0.34 : 0.18).offset(x: w * 0.45, y: -h * 0.02)
+                blob(Self.periwinkle, size: w * 1.0, opacity: 0.26).offset(x: -w * 0.2, y: h * 0.4)
             }
             .frame(width: w, height: h)
         }
         .ignoresSafeArea()
-        .animation(reduceMotion ? nil : .easeInOut(duration: 1.6), value: colors.map(\.description))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 1.2), value: listening)
         .accessibilityHidden(true)
     }
 
-    private func blob(_ color: Color, size: CGFloat) -> some View {
+    private func blob(_ color: Color, size: CGFloat, opacity: Double) -> some View {
         Circle()
-            .fill(color.opacity(0.32))
+            .fill(color.opacity(opacity))
             .frame(width: size, height: size)
             .blur(radius: size * 0.22)
     }

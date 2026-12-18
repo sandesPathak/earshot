@@ -69,7 +69,7 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertNil(snapshot.cooker)
         XCTAssertNil(snapshot.startedAt)
         XCTAssertEqual(snapshot.lastSummary, .init(headline: summary.headline, end: now))
-        XCTAssertEqual(snapshot.top, [.init(name: "Snoring", symbol: "bed.double.fill", tint: 0xFF2D55, detail: "40 min")])
+        XCTAssertEqual(snapshot.top, [.init(name: "Snoring", symbol: "bed.double.fill", tint: 0x30B0C7, detail: "40 min")])
     }
 
     func testOnlyNoticeableChangesReloadStraightAway() {

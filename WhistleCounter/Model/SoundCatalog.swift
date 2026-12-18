@@ -28,10 +28,11 @@ enum SoundCatalog {
     static let groups = ["Kitchen", "Home", "People", "Pets", "Outside", "Safety"]
 
     private enum Tint {
-        // Apple system colours: orange, blue, pink, green, red, purple.
-        static let kitchen: UInt32 = 0xFF9500, home: UInt32 = 0x007AFF, people: UInt32 = 0xFF2D55
-        static let pets: UInt32 = 0x34C759, safety: UInt32 = 0xFF3B30, other: UInt32 = 0xAF52DE
-        static let outside: UInt32 = 0x5856D6
+        // Apple system colours, kept clear of pink and purple: orange, blue, teal, green, red,
+        // slate for the street and indigo for everything else.
+        static let kitchen: UInt32 = 0xFF9500, home: UInt32 = 0x007AFF, people: UInt32 = 0x30B0C7
+        static let pets: UInt32 = 0x34C759, safety: UInt32 = 0xFF3B30, other: UInt32 = 0x5E5CE6
+        static let outside: UInt32 = 0x64748B
     }
 
     static let featured: [CatalogSound] = [

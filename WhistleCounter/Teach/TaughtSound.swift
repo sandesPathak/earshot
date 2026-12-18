@@ -52,7 +52,7 @@ struct TaughtSound: Codable, Identifiable, Hashable {
     ]
 
     /// Apple system colours: orange, blue, pink, green, red, purple, teal, indigo.
-    static let tints: [UInt32] = [0xFF9500, 0x007AFF, 0xFF2D55, 0x34C759, 0xFF3B30, 0xAF52DE, 0x30B0C7, 0x5856D6]
+    static let tints: [UInt32] = [0xFF9500, 0x007AFF, 0x30B0C7, 0x34C759, 0xFF3B30, 0x5E5CE6, 0x00C7BE, 0x64748B]
     /// Spoken names for `tints`, in the same order, for VoiceOver.
     static let tintNames = ["Orange", "Blue", "Pink", "Green", "Red", "Purple", "Teal", "Indigo"]
 }
