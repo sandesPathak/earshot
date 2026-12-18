@@ -101,8 +101,9 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-There are 103 unit tests:
+There are TESTCOUNT unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
+- **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Today 29 of 45 clips pass every check, and 117 of 135 checks pass. The 18 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
 - **Recognizer:** streamed real audio to check it keeps producing results and recognises a phone ringing.
 - **Logic:** the evidence rules, scheduling, summaries and tracker counting.
 - **Sound list:** every listed sound uses a name Apple's recognizer knows, and every icon exists.
