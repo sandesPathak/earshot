@@ -1,0 +1,8 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+# Event logs copied off a phone by Tools/device_test.py
+TestSounds/last_device_run.jsonl

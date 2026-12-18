@@ -1,0 +1,118 @@
+[
+  {
+    "file": "whistle_classic.wav",
+    "note": "Typical whistle, 2.8 kHz tone with steam hiss",
+    "seconds": 7,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_low.wav",
+    "note": "Lower-pitched cooker, 1.9 kHz",
+    "seconds": 6.5,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_high.wav",
+    "note": "Small cooker, 4.2 kHz",
+    "seconds": 6,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_hissy.wav",
+    "note": "Mostly steam hiss, weak tone",
+    "seconds": 7,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_long.wav",
+    "note": "One long 7 s whistle must count once",
+    "seconds": 11,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_quiet.wav",
+    "note": "Cooker in another room (-20 dB)",
+    "seconds": 7,
+    "whistles": 1
+  },
+  {
+    "file": "whistle_after_sputter.wav",
+    "note": "Short pre-whistle sputters, then the whistle",
+    "seconds": 8.4,
+    "whistles": 1
+  },
+  {
+    "file": "sputter_only.wav",
+    "note": "Steam sputters that never become a whistle",
+    "seconds": 6.2,
+    "whistles": 0
+  },
+  {
+    "file": "speech_female.wav",
+    "note": "Someone talking (higher voice) (full range, through the Mac speakers)",
+    "seconds": 12.3,
+    "whistles": 0
+  },
+  {
+    "file": "speech_female_phone.wav",
+    "note": "Same female voice with the bass cut, like a phone speaker",
+    "seconds": 0,
+    "source": "smallSpeaker",
+    "whistles": 0
+  },
+  {
+    "file": "speech_male.wav",
+    "note": "Someone talking (lower voice) (full range, through the Mac speakers)",
+    "seconds": 9.6,
+    "whistles": 0
+  },
+  {
+    "file": "speech_male_phone.wav",
+    "note": "Same male voice with the bass cut, like a phone speaker",
+    "seconds": 0,
+    "source": "smallSpeaker",
+    "whistles": 0
+  },
+  {
+    "file": "mixer_grinder.wav",
+    "note": "Mixer-grinder running for 5 s",
+    "seconds": 9,
+    "whistles": 0
+  },
+  {
+    "file": "utensil_clang.wav",
+    "note": "Steel plate and ladle dropped",
+    "seconds": 8.2,
+    "whistles": 0
+  },
+  {
+    "file": "tap_water.wav",
+    "note": "Tap running for 5 s",
+    "seconds": 9,
+    "whistles": 0
+  },
+  {
+    "file": "smoke_alarm.wav",
+    "note": "Smoke alarm, 3.1 kHz beeps (same band as a whistle)",
+    "seconds": 12,
+    "whistles": 0
+  },
+  {
+    "file": "doorbell.wav",
+    "note": "Ding-dong doorbell",
+    "seconds": 6.8,
+    "whistles": 0
+  },
+  {
+    "file": "phone_ring.wav",
+    "note": "Phone ringing",
+    "seconds": 13,
+    "whistles": 0
+  },
+  {
+    "file": "session_3_whistles.wav",
+    "note": "Full kitchen scenario: 3 whistles among 8 distractors",
+    "seconds": 118.8,
+    "whistles": 3
+  }
+]

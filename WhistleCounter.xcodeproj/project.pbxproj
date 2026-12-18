@@ -1,0 +1,715 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CA8F228AC67FBDF1D7352BB /* AlarmTakeover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694243CDD62871FF7B897FC6 /* AlarmTakeover.swift */; };
+		1009ACFC1BB548A36637FFBB /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40C6876F056BADF4E2B83F5 /* Session.swift */; };
+		12AB5F2C6AFC15FDA8C88750 /* WhistleLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9875B3613A4961AFB0BFCDA1 /* WhistleLiveActivity.swift */; };
+		1DAF5BDCA049ACB348F3CE29 /* AudioPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7776FD38E76AD04DB4568B /* AudioPipeline.swift */; };
+		1EEF364F882EA648E2C37082 /* StreamingClassifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D8032AB6B465245986F554 /* StreamingClassifierTests.swift */; };
+		21803F0746932ECB95F15F7A /* CatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF3D4D4A7D91F801F082473 /* CatalogTests.swift */; };
+		220EFB6858B224873B9EFECC /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C93C910DD7E4F14CF6149 /* ContentView.swift */; };
+		3027685B4A8E9C1D1BC28C8B /* MicCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6093E84D14E3E97B35F8F01 /* MicCapture.swift */; };
+		379212C979A05757D17FE8D6 /* WhistleCounterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6852E6E907A7D1C9775EE93B /* WhistleCounterApp.swift */; };
+		3F937D8D33170AC9F467BE6E /* AlarmPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008F62E3B7968E1C3D1F42D0 /* AlarmPlayer.swift */; };
+		4E7E92A335FA47006ED49419 /* TestSounds in Resources */ = {isa = PBXBuildFile; fileRef = 1E13F1D72D1CE5DF62FE4FDF /* TestSounds */; };
+		52C836416F43ADE841A3273E /* SummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9151D3E8B71C3BBA32253D /* SummaryView.swift */; };
+		606E52D44898310DE1B5E22E /* SpectrumAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E82EF238D912091A7ACAE6E8 /* SpectrumAnalyzer.swift */; };
+		63EA359592EB2937ABA94BAA /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03234948E4206AE9652C1077 /* SessionTests.swift */; };
+		664BEBB90A98AB6C07293E30 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1D619FE7766DCE553E8E5 /* Theme.swift */; };
+		67399C2E0952CC451EF04E24 /* WhistleLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 46AE3E843BC35671A6B53ACB /* WhistleLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6C3BCA7A9F2A9FD809D175F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1B8956F480DFA1E579D5AB0 /* Assets.xcassets */; };
+		74D214E09F807BF8EA07135D /* WhistleDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EAE4E95B37E2C8203631403 /* WhistleDetectorTests.swift */; };
+		83D1B94633FCC73D6F5F8FBB /* SoundLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87EC6EA9EFCCCAB86CD8DD7F /* SoundLibraryTests.swift */; };
+		910B25BBBF79C7E75C2AECF9 /* WatchingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED009AE0266427DDC1FF73 /* WatchingSection.swift */; };
+		9416030041B8D2701697B2CB /* TrackerLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 708DB7B119DE26150C3C78A5 /* TrackerLogicTests.swift */; };
+		975F381FEFA06975E8C0FCBD /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1D619FE7766DCE553E8E5 /* Theme.swift */; };
+		977B025961ED0C739BD80986 /* TrackerDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B2D547CA18D3E83A84ABD9 /* TrackerDetailSheet.swift */; };
+		97C3119B1C9949D03BE3C967 /* SurroundingsLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1C4448D4539CBAD5873F2F7 /* SurroundingsLogTests.swift */; };
+		996F71A6AC5CE6060A1327D3 /* AroundYouSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9E9DBC82027259324E192A /* AroundYouSection.swift */; };
+		A09C5CA3E3B87F4D3B67D154 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECABE2F99877B6339C67F1F /* SettingsSheet.swift */; };
+		A0F7B63D7643574CD7176C11 /* EventRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9DB55028CEC9B68E754587 /* EventRecorder.swift */; };
+		A2F8B82DBF70AB617943457A /* WhistleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E249B3C89F73DC39B8B4EF17 /* WhistleDetector.swift */; };
+		A7D7B6DE9E04690FF652981A /* PlaybackEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF72725B51C530488921159A /* PlaybackEstimator.swift */; };
+		AF611C3A5A44949C3C7356D6 /* AddSoundSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F3F61BB43DE03E763C8A26 /* AddSoundSheet.swift */; };
+		B01F3BF40BAC2F7E04B97973 /* EventGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CD2793E9E8D825D20B8BDB5 /* EventGate.swift */; };
+		B4A7996F3B3625A17A912CF4 /* RightNowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60AADBE38E4285C32575C79 /* RightNowCard.swift */; };
+		B4D91841F52525B37715F00B /* ListeningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 826903A74A0A7261DEA83C36 /* ListeningEngine.swift */; };
+		BB5F57E78B01D30F7A34AB5A /* ScheduleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10C8E1ED952AA83455C9A27B /* ScheduleSheet.swift */; };
+		C95CF2B0F13DB3E4073AFC9A /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB21A2A350EA754AC35ECE8C /* LiveActivityController.swift */; };
+		CFA7BEC99216445F94FC30E5 /* SoundCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607B8CAD414B140124F2B312 /* SoundCatalog.swift */; };
+		D3FB7DEF913437D836273203 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BCB9FFD33691610C8D55547 /* Notifier.swift */; };
+		DF31E5D0294EB3064DC678F2 /* VoiceCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957993A2BE93B1F0E1597BC0 /* VoiceCommands.swift */; };
+		DFA22CEEEFFEB973D2486E54 /* Surroundings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF86C27801197678AF5C20E3 /* Surroundings.swift */; };
+		E8363C99DD76F9CE789A2AE0 /* PlaybackEstimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BC908166401B3F004334FBB /* PlaybackEstimatorTests.swift */; };
+		F59DC32E6218446113B31B80 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6352D91AA3601FD0803199D2 /* HomeView.swift */; };
+		F62F930DA08DBF49E533BBE8 /* Tracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22EA7570C24CDB465F1CEE0 /* Tracker.swift */; };
+		F71CD4B5437542C4832547D0 /* ListenActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B62BA1215BFAC34BB5B9F4D7 /* ListenActivity.swift */; };
+		FAB5C35DC59FEE80B96FD13F /* ListenActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B62BA1215BFAC34BB5B9F4D7 /* ListenActivity.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		21EA0482DD8E39689A22D582 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B78EE42C7AF803E401D2FE96 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 98518481B130577F80570D12;
+			remoteInfo = WhistleLiveActivity;
+		};
+		79E71C2CC027FF40DB170F2B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B78EE42C7AF803E401D2FE96 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A0B5014F2945A5E8EB74D0CB;
+			remoteInfo = WhistleCounter;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FF7654DEB80FB3532B3748DC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				67399C2E0952CC451EF04E24 /* WhistleLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		008F62E3B7968E1C3D1F42D0 /* AlarmPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPlayer.swift; sourceTree = "<group>"; };
+		03234948E4206AE9652C1077 /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+		0BC908166401B3F004334FBB /* PlaybackEstimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackEstimatorTests.swift; sourceTree = "<group>"; };
+		10C8E1ED952AA83455C9A27B /* ScheduleSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleSheet.swift; sourceTree = "<group>"; };
+		10F3F61BB43DE03E763C8A26 /* AddSoundSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSoundSheet.swift; sourceTree = "<group>"; };
+		11E7E01CFC2375C8106A53AA /* WhistleCounter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WhistleCounter.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		14B2D547CA18D3E83A84ABD9 /* TrackerDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerDetailSheet.swift; sourceTree = "<group>"; };
+		1BCB9FFD33691610C8D55547 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
+		1E13F1D72D1CE5DF62FE4FDF /* TestSounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = TestSounds; sourceTree = SOURCE_ROOT; };
+		21A1D619FE7766DCE553E8E5 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		29D8032AB6B465245986F554 /* StreamingClassifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingClassifierTests.swift; sourceTree = "<group>"; };
+		35D16E50C9D7507B9183A3AB /* WhistleCounterTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WhistleCounterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		36955F001D24E31884A7B3B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3EAE4E95B37E2C8203631403 /* WhistleDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleDetectorTests.swift; sourceTree = "<group>"; };
+		46AE3E843BC35671A6B53ACB /* WhistleLiveActivity.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WhistleLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E9151D3E8B71C3BBA32253D /* SummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryView.swift; sourceTree = "<group>"; };
+		607B8CAD414B140124F2B312 /* SoundCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundCatalog.swift; sourceTree = "<group>"; };
+		6352D91AA3601FD0803199D2 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		6852E6E907A7D1C9775EE93B /* WhistleCounterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleCounterApp.swift; sourceTree = "<group>"; };
+		694243CDD62871FF7B897FC6 /* AlarmTakeover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmTakeover.swift; sourceTree = "<group>"; };
+		6CD2793E9E8D825D20B8BDB5 /* EventGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventGate.swift; sourceTree = "<group>"; };
+		708DB7B119DE26150C3C78A5 /* TrackerLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerLogicTests.swift; sourceTree = "<group>"; };
+		7CED009AE0266427DDC1FF73 /* WatchingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchingSection.swift; sourceTree = "<group>"; };
+		7F7776FD38E76AD04DB4568B /* AudioPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPipeline.swift; sourceTree = "<group>"; };
+		826903A74A0A7261DEA83C36 /* ListeningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningEngine.swift; sourceTree = "<group>"; };
+		87EC6EA9EFCCCAB86CD8DD7F /* SoundLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundLibraryTests.swift; sourceTree = "<group>"; };
+		8D9E9DBC82027259324E192A /* AroundYouSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AroundYouSection.swift; sourceTree = "<group>"; };
+		8DF3D4D4A7D91F801F082473 /* CatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogTests.swift; sourceTree = "<group>"; };
+		957993A2BE93B1F0E1597BC0 /* VoiceCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommands.swift; sourceTree = "<group>"; };
+		9875B3613A4961AFB0BFCDA1 /* WhistleLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleLiveActivity.swift; sourceTree = "<group>"; };
+		9E6C93C910DD7E4F14CF6149 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		9ECABE2F99877B6339C67F1F /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
+		A16D9D9AE60BEF484E3D23B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B6093E84D14E3E97B35F8F01 /* MicCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicCapture.swift; sourceTree = "<group>"; };
+		B62BA1215BFAC34BB5B9F4D7 /* ListenActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenActivity.swift; sourceTree = "<group>"; };
+		BF72725B51C530488921159A /* PlaybackEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackEstimator.swift; sourceTree = "<group>"; };
+		BF86C27801197678AF5C20E3 /* Surroundings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surroundings.swift; sourceTree = "<group>"; };
+		C40C6876F056BADF4E2B83F5 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		C60AADBE38E4285C32575C79 /* RightNowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RightNowCard.swift; sourceTree = "<group>"; };
+		CB9DB55028CEC9B68E754587 /* EventRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventRecorder.swift; sourceTree = "<group>"; };
+		D22EA7570C24CDB465F1CEE0 /* Tracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
+		E1C4448D4539CBAD5873F2F7 /* SurroundingsLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurroundingsLogTests.swift; sourceTree = "<group>"; };
+		E249B3C89F73DC39B8B4EF17 /* WhistleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleDetector.swift; sourceTree = "<group>"; };
+		E82EF238D912091A7ACAE6E8 /* SpectrumAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpectrumAnalyzer.swift; sourceTree = "<group>"; };
+		F1B8956F480DFA1E579D5AB0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FB21A2A350EA754AC35ECE8C /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		039AB0981292011745B6F410 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				6CD2793E9E8D825D20B8BDB5 /* EventGate.swift */,
+				C40C6876F056BADF4E2B83F5 /* Session.swift */,
+				607B8CAD414B140124F2B312 /* SoundCatalog.swift */,
+				BF86C27801197678AF5C20E3 /* Surroundings.swift */,
+				D22EA7570C24CDB465F1CEE0 /* Tracker.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		66EF04E5248EAD65D6C67ED6 = {
+			isa = PBXGroup;
+			children = (
+				1E13F1D72D1CE5DF62FE4FDF /* TestSounds */,
+				EE767CD32C9D4D5AC6074A8B /* Shared */,
+				7F41025A5C7930903D2326D8 /* WhistleCounter */,
+				7FE881FDA852E905100626E6 /* WhistleCounterTests */,
+				9C30A4FD4FBF7CB66CFB93A9 /* WhistleLiveActivity */,
+				70B257461275048382496149 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		70B257461275048382496149 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				11E7E01CFC2375C8106A53AA /* WhistleCounter.app */,
+				35D16E50C9D7507B9183A3AB /* WhistleCounterTests.xctest */,
+				46AE3E843BC35671A6B53ACB /* WhistleLiveActivity.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7211EF4A78B80C0680832383 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				10F3F61BB43DE03E763C8A26 /* AddSoundSheet.swift */,
+				694243CDD62871FF7B897FC6 /* AlarmTakeover.swift */,
+				8D9E9DBC82027259324E192A /* AroundYouSection.swift */,
+				9E6C93C910DD7E4F14CF6149 /* ContentView.swift */,
+				6352D91AA3601FD0803199D2 /* HomeView.swift */,
+				C60AADBE38E4285C32575C79 /* RightNowCard.swift */,
+				10C8E1ED952AA83455C9A27B /* ScheduleSheet.swift */,
+				9ECABE2F99877B6339C67F1F /* SettingsSheet.swift */,
+				4E9151D3E8B71C3BBA32253D /* SummaryView.swift */,
+				14B2D547CA18D3E83A84ABD9 /* TrackerDetailSheet.swift */,
+				7CED009AE0266427DDC1FF73 /* WatchingSection.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		7F41025A5C7930903D2326D8 /* WhistleCounter */ = {
+			isa = PBXGroup;
+			children = (
+				F1B8956F480DFA1E579D5AB0 /* Assets.xcassets */,
+				CB9DB55028CEC9B68E754587 /* EventRecorder.swift */,
+				36955F001D24E31884A7B3B5 /* Info.plist */,
+				FB21A2A350EA754AC35ECE8C /* LiveActivityController.swift */,
+				1BCB9FFD33691610C8D55547 /* Notifier.swift */,
+				957993A2BE93B1F0E1597BC0 /* VoiceCommands.swift */,
+				6852E6E907A7D1C9775EE93B /* WhistleCounterApp.swift */,
+				F77C231169FBA295CA96BE65 /* Audio */,
+				039AB0981292011745B6F410 /* Model */,
+				7211EF4A78B80C0680832383 /* Views */,
+			);
+			path = WhistleCounter;
+			sourceTree = "<group>";
+		};
+		7FE881FDA852E905100626E6 /* WhistleCounterTests */ = {
+			isa = PBXGroup;
+			children = (
+				8DF3D4D4A7D91F801F082473 /* CatalogTests.swift */,
+				0BC908166401B3F004334FBB /* PlaybackEstimatorTests.swift */,
+				03234948E4206AE9652C1077 /* SessionTests.swift */,
+				87EC6EA9EFCCCAB86CD8DD7F /* SoundLibraryTests.swift */,
+				29D8032AB6B465245986F554 /* StreamingClassifierTests.swift */,
+				E1C4448D4539CBAD5873F2F7 /* SurroundingsLogTests.swift */,
+				708DB7B119DE26150C3C78A5 /* TrackerLogicTests.swift */,
+				3EAE4E95B37E2C8203631403 /* WhistleDetectorTests.swift */,
+			);
+			path = WhistleCounterTests;
+			sourceTree = "<group>";
+		};
+		9C30A4FD4FBF7CB66CFB93A9 /* WhistleLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				A16D9D9AE60BEF484E3D23B5 /* Info.plist */,
+				9875B3613A4961AFB0BFCDA1 /* WhistleLiveActivity.swift */,
+			);
+			path = WhistleLiveActivity;
+			sourceTree = "<group>";
+		};
+		EE767CD32C9D4D5AC6074A8B /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				B62BA1215BFAC34BB5B9F4D7 /* ListenActivity.swift */,
+				21A1D619FE7766DCE553E8E5 /* Theme.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F77C231169FBA295CA96BE65 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				008F62E3B7968E1C3D1F42D0 /* AlarmPlayer.swift */,
+				7F7776FD38E76AD04DB4568B /* AudioPipeline.swift */,
+				826903A74A0A7261DEA83C36 /* ListeningEngine.swift */,
+				B6093E84D14E3E97B35F8F01 /* MicCapture.swift */,
+				BF72725B51C530488921159A /* PlaybackEstimator.swift */,
+				E82EF238D912091A7ACAE6E8 /* SpectrumAnalyzer.swift */,
+				E249B3C89F73DC39B8B4EF17 /* WhistleDetector.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		98518481B130577F80570D12 /* WhistleLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0150F3B32B6E556E9BAD7711 /* Build configuration list for PBXNativeTarget "WhistleLiveActivity" */;
+			buildPhases = (
+				365F25E0BD594C811016FC54 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WhistleLiveActivity;
+			packageProductDependencies = (
+			);
+			productName = WhistleLiveActivity;
+			productReference = 46AE3E843BC35671A6B53ACB /* WhistleLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A0B5014F2945A5E8EB74D0CB /* WhistleCounter */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA3DB1DADC6498FF53166C40 /* Build configuration list for PBXNativeTarget "WhistleCounter" */;
+			buildPhases = (
+				A856F126CCB676114C0DDDF9 /* Sources */,
+				21531792342A4EE1B93B8D88 /* Resources */,
+				FF7654DEB80FB3532B3748DC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F202B4BC81F030150DE4E3F3 /* PBXTargetDependency */,
+			);
+			name = WhistleCounter;
+			packageProductDependencies = (
+			);
+			productName = WhistleCounter;
+			productReference = 11E7E01CFC2375C8106A53AA /* WhistleCounter.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF042F2A38E60DCE2BC94B6A /* WhistleCounterTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 848060A207BE2CA709A76C5E /* Build configuration list for PBXNativeTarget "WhistleCounterTests" */;
+			buildPhases = (
+				40FE45A03B3C1689F2501334 /* Sources */,
+				56F0AFF2B5B794E3D1267BA1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AC566B1889E49CDECD860518 /* PBXTargetDependency */,
+			);
+			name = WhistleCounterTests;
+			packageProductDependencies = (
+			);
+			productName = WhistleCounterTests;
+			productReference = 35D16E50C9D7507B9183A3AB /* WhistleCounterTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B78EE42C7AF803E401D2FE96 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					98518481B130577F80570D12 = {
+						DevelopmentTeam = Z25LUNX5NC;
+						ProvisioningStyle = Automatic;
+					};
+					A0B5014F2945A5E8EB74D0CB = {
+						DevelopmentTeam = Z25LUNX5NC;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C55E4A87FE7F9DEBD22036C3 /* Build configuration list for PBXProject "WhistleCounter" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 66EF04E5248EAD65D6C67ED6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 70B257461275048382496149 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0B5014F2945A5E8EB74D0CB /* WhistleCounter */,
+				98518481B130577F80570D12 /* WhistleLiveActivity */,
+				FF042F2A38E60DCE2BC94B6A /* WhistleCounterTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		21531792342A4EE1B93B8D88 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C3BCA7A9F2A9FD809D175F1 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56F0AFF2B5B794E3D1267BA1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E7E92A335FA47006ED49419 /* TestSounds in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		365F25E0BD594C811016FC54 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F71CD4B5437542C4832547D0 /* ListenActivity.swift in Sources */,
+				975F381FEFA06975E8C0FCBD /* Theme.swift in Sources */,
+				12AB5F2C6AFC15FDA8C88750 /* WhistleLiveActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		40FE45A03B3C1689F2501334 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21803F0746932ECB95F15F7A /* CatalogTests.swift in Sources */,
+				E8363C99DD76F9CE789A2AE0 /* PlaybackEstimatorTests.swift in Sources */,
+				63EA359592EB2937ABA94BAA /* SessionTests.swift in Sources */,
+				83D1B94633FCC73D6F5F8FBB /* SoundLibraryTests.swift in Sources */,
+				1EEF364F882EA648E2C37082 /* StreamingClassifierTests.swift in Sources */,
+				97C3119B1C9949D03BE3C967 /* SurroundingsLogTests.swift in Sources */,
+				9416030041B8D2701697B2CB /* TrackerLogicTests.swift in Sources */,
+				74D214E09F807BF8EA07135D /* WhistleDetectorTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A856F126CCB676114C0DDDF9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF611C3A5A44949C3C7356D6 /* AddSoundSheet.swift in Sources */,
+				3F937D8D33170AC9F467BE6E /* AlarmPlayer.swift in Sources */,
+				0CA8F228AC67FBDF1D7352BB /* AlarmTakeover.swift in Sources */,
+				996F71A6AC5CE6060A1327D3 /* AroundYouSection.swift in Sources */,
+				1DAF5BDCA049ACB348F3CE29 /* AudioPipeline.swift in Sources */,
+				220EFB6858B224873B9EFECC /* ContentView.swift in Sources */,
+				B01F3BF40BAC2F7E04B97973 /* EventGate.swift in Sources */,
+				A0F7B63D7643574CD7176C11 /* EventRecorder.swift in Sources */,
+				F59DC32E6218446113B31B80 /* HomeView.swift in Sources */,
+				FAB5C35DC59FEE80B96FD13F /* ListenActivity.swift in Sources */,
+				B4D91841F52525B37715F00B /* ListeningEngine.swift in Sources */,
+				C95CF2B0F13DB3E4073AFC9A /* LiveActivityController.swift in Sources */,
+				3027685B4A8E9C1D1BC28C8B /* MicCapture.swift in Sources */,
+				D3FB7DEF913437D836273203 /* Notifier.swift in Sources */,
+				A7D7B6DE9E04690FF652981A /* PlaybackEstimator.swift in Sources */,
+				B4A7996F3B3625A17A912CF4 /* RightNowCard.swift in Sources */,
+				BB5F57E78B01D30F7A34AB5A /* ScheduleSheet.swift in Sources */,
+				1009ACFC1BB548A36637FFBB /* Session.swift in Sources */,
+				A09C5CA3E3B87F4D3B67D154 /* SettingsSheet.swift in Sources */,
+				CFA7BEC99216445F94FC30E5 /* SoundCatalog.swift in Sources */,
+				606E52D44898310DE1B5E22E /* SpectrumAnalyzer.swift in Sources */,
+				52C836416F43ADE841A3273E /* SummaryView.swift in Sources */,
+				DFA22CEEEFFEB973D2486E54 /* Surroundings.swift in Sources */,
+				664BEBB90A98AB6C07293E30 /* Theme.swift in Sources */,
+				F62F930DA08DBF49E533BBE8 /* Tracker.swift in Sources */,
+				977B025961ED0C739BD80986 /* TrackerDetailSheet.swift in Sources */,
+				DF31E5D0294EB3064DC678F2 /* VoiceCommands.swift in Sources */,
+				910B25BBBF79C7E75C2AECF9 /* WatchingSection.swift in Sources */,
+				379212C979A05757D17FE8D6 /* WhistleCounterApp.swift in Sources */,
+				A2F8B82DBF70AB617943457A /* WhistleDetector.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AC566B1889E49CDECD860518 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0B5014F2945A5E8EB74D0CB /* WhistleCounter */;
+			targetProxy = 79E71C2CC027FF40DB170F2B /* PBXContainerItemProxy */;
+		};
+		F202B4BC81F030150DE4E3F3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 98518481B130577F80570D12 /* WhistleLiveActivity */;
+			targetProxy = 21EA0482DD8E39689A22D582 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		26C7E4D4B25891DB6433463A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		35C6B81E53372823A319F105 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.WhistleCounterTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhistleCounter.app/WhistleCounter";
+			};
+			name = Debug;
+		};
+		5B198BB84550AA1507A0FBBA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5B22938E4A02F58676540EB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Z25LUNX5NC;
+				INFOPLIST_FILE = WhistleCounter/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.whistlecounter;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8193E5E82E6614DEC992818C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Z25LUNX5NC;
+				INFOPLIST_FILE = WhistleLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.whistlecounter.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		81A5E43AA4AF9F84BFB84094 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Z25LUNX5NC;
+				INFOPLIST_FILE = WhistleCounter/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.whistlecounter;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B2337C874A63BF5211312B24 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Z25LUNX5NC;
+				INFOPLIST_FILE = WhistleLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.whistlecounter.liveactivity;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		DA388FB8FA60FC141F076021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.san.WhistleCounterTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhistleCounter.app/WhistleCounter";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0150F3B32B6E556E9BAD7711 /* Build configuration list for PBXNativeTarget "WhistleLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8193E5E82E6614DEC992818C /* Debug */,
+				B2337C874A63BF5211312B24 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		848060A207BE2CA709A76C5E /* Build configuration list for PBXNativeTarget "WhistleCounterTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				35C6B81E53372823A319F105 /* Debug */,
+				DA388FB8FA60FC141F076021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C55E4A87FE7F9DEBD22036C3 /* Build configuration list for PBXProject "WhistleCounter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26C7E4D4B25891DB6433463A /* Debug */,
+				5B198BB84550AA1507A0FBBA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EA3DB1DADC6498FF53166C40 /* Build configuration list for PBXNativeTarget "WhistleCounter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				81A5E43AA4AF9F84BFB84094 /* Debug */,
+				5B22938E4A02F58676540EB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B78EE42C7AF803E401D2FE96 /* Project object */;
+}

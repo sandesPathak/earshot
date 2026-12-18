@@ -1,0 +1,68 @@
+name: WhistleCounter
+options:
+  bundleIdPrefix: com.san
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  WhistleCounter:
+    type: application
+    platform: iOS
+    sources: [WhistleCounter, Shared]
+    dependencies:
+      - target: WhistleLiveActivity
+    info:
+      path: WhistleCounter/Info.plist
+      properties:
+        CFBundleDisplayName: Earshot
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: "Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere."
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.san.whistlecounter
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: Z25LUNX5NC
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  WhistleLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources: [WhistleLiveActivity, Shared]
+    info:
+      path: WhistleLiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: Earshot
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.san.whistlecounter.liveactivity
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: Z25LUNX5NC
+  WhistleCounterTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WhistleCounterTests
+      - path: TestSounds
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: WhistleCounter
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  WhistleCounter:
+    build:
+      targets:
+        WhistleCounter: all
+        WhistleCounterTests: [test]
+    test:
+      targets: [WhistleCounterTests]
