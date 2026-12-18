@@ -12,8 +12,10 @@ struct DetectorSettings: Equatable {
     var minSteadyShare: Float = 0.6
     /// At least this share of all sound energy must be in the whistle band (filters out talking, clatter).
     var minBandRatio: Float = 0.35
-    /// Short dips shorter than this don't reset a whistle that's starting.
-    var maxGapSeconds: Double = 0.25
+    /// Short dips shorter than this don't reset a whistle that's starting. Real smoke alarms beep
+    /// 0.5 s on, 0.5 s off, but room echo leaves only 0.15–0.2 s of quiet between beeps, so a
+    /// longer allowance joined the beeps into one "whistle" (TestSounds/real).
+    var maxGapSeconds: Double = 0.12
     /// The whistle is over after this much quiet.
     var endQuietSeconds: Double = 0.5
     /// After a whistle ends, ignore everything for this long so one whistle never counts twice.

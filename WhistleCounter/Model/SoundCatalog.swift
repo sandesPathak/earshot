@@ -47,7 +47,7 @@ enum SoundCatalog {
               tint: Tint.kitchen, labels: ["blender"], group: "Kitchen", defaultMode: .silent),
 
         .init(id: "doorbell", name: "Doorbell", unit: ("ring", "rings"), symbol: "bell.fill",
-              tint: Tint.home, labels: ["door_bell"], group: "Home", defaultMode: .everyTime),
+              tint: Tint.home, labels: ["door_bell", "tuning_fork"], group: "Home", defaultMode: .everyTime),
         .init(id: "door", name: "Door", unit: ("time", "times"), symbol: "door.left.hand.open",
               tint: Tint.home, labels: ["door", "door_slam", "door_sliding"], group: "Home", defaultMode: .silent),
         .init(id: "knock", name: "Knocking", unit: ("knock", "knocks"), symbol: "door.left.hand.closed",
@@ -161,5 +161,16 @@ enum SoundCatalog {
     /// The friendliest catalog sound for a classifier label, used by the "hearing now" chips.
     static func sound(forLabel label: String) -> CatalogSound {
         featured.first { $0.labels.contains(label) } ?? sound(id: customID(for: label))
+    }
+
+    /// Broad labels the recognizer reports alongside a more specific one: "door" fires with
+    /// nearly every doorbell ring and knock, which added a wrong "Door" row to each ring.
+    private static let specificLabels: [String: [String]] = ["door": ["door_bell", "knock"]]
+
+    /// Like `sound(forLabel:)`, but a broad label goes to the specific sound heard with it in the
+    /// same result, when the recognizer is at least 50% sure of that one.
+    static func sound(forLabel label: String, in confidences: [String: Double]) -> CatalogSound {
+        let specific = specificLabels[label]?.first { (confidences[$0] ?? 0) >= 0.5 }
+        return sound(forLabel: specific ?? label)
     }
 }

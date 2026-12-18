@@ -1,0 +1,873 @@
+[
+  {
+    "file": "cooker_steam_bursts_fs536520.wav",
+    "category": "cooker whistle",
+    "note": "Indian-style cooker venting in several broadband steam bursts, people talking between",
+    "minWhistles": 1,
+    "maxWhistles": 4,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "cooker_muffled_fs518719.wav",
+    "category": "cooker whistle",
+    "note": "One muffled 1 s whistle from another room (Bengaluru), at about 4.8 s",
+    "minWhistles": 1,
+    "maxWhistles": 1,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "Heard through a wall: the burst is broadband with most energy below 1.5 kHz (band share 0.1-0.2) and no steady pitch."
+    }
+  },
+  {
+    "file": "cooker_pitadora_fs532826.wav",
+    "category": "cooker whistle",
+    "note": "Whistling pressure cooker (olla pitadora), tonal at 2.3 kHz; clip starts mid-whistle",
+    "minWhistles": 1,
+    "maxWhistles": 1,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "padStartSeconds": 1.0
+  },
+  {
+    "file": "cooker_pitadora_fs586235.wav",
+    "category": "cooker whistle",
+    "note": "Whistling pressure cooker (olla pitadora), tonal at 1.7 and 3 kHz; clip starts mid-whistle",
+    "minWhistles": 1,
+    "maxWhistles": 1,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "padStartSeconds": 1.0
+  },
+  {
+    "file": "cooker_rocking_hiss_fs844404.wav",
+    "category": "cooker hiss",
+    "note": "Rocking-valve cooker: continuous stuttering hiss, no whistle",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "kettle_whistle_fs434760.wav",
+    "category": "kettle",
+    "note": "Stove-top kettle whistling: a near miss that is not a cooker whistle",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "kettle"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A kettle whistle is a steady tone in the cooker band; the detector alone can't tell them apart.",
+      "expect": "The recognizer hears music and theremin, not whistling."
+    }
+  },
+  {
+    "file": "kettle_whistle_fs59572.wav",
+    "category": "kettle",
+    "note": "Stove-top kettle whistling: a near miss that is not a cooker whistle",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "kettle"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A kettle whistle is a steady tone in the cooker band; the detector alone can't tell them apart."
+    }
+  },
+  {
+    "file": "kettle_whistle_fs515154.wav",
+    "category": "kettle",
+    "note": "Stove-top kettle whistling: a near miss that is not a cooker whistle",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "kettle"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "The recognizer hears music and shofar, not whistling."
+    }
+  },
+  {
+    "file": "kettle_whistle_wc_wws.wav",
+    "category": "kettle",
+    "note": "Stove-top kettle whistling: a near miss that is not a cooker whistle",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "kettle"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A kettle whistle is a steady tone in the cooker band; the detector alone can't tell them apart.",
+      "expect": "The recognizer hears music, under 40%."
+    }
+  },
+  {
+    "file": "doorbell_inside_fs786690.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ]
+  },
+  {
+    "file": "doorbell_mechanical_fs123350.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "An electric bell: the recognizer calls it a telephone bell (69%)."
+    }
+  },
+  {
+    "file": "doorbell_fs640766.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ]
+  },
+  {
+    "file": "doorbell_dingdong_fs110165.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ]
+  },
+  {
+    "file": "doorbell_80s_fs415164.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ]
+  },
+  {
+    "file": "doorbell_fs726467.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "An electric bell: the recognizer calls it a telephone bell (95%), so it's listed as a phone."
+    }
+  },
+  {
+    "file": "doorbell_wc_amada44.wav",
+    "category": "doorbell",
+    "note": "Doorbell ringing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "doorbell"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "glass"
+    ]
+  },
+  {
+    "file": "baby_crying_fs167078.wav",
+    "category": "baby crying",
+    "note": "Baby crying",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "baby"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A long cry holds one pitch inside 1.5-6 kHz for over a second, like a whistle."
+    }
+  },
+  {
+    "file": "baby_crying_fs442655.wav",
+    "category": "baby crying",
+    "note": "Baby crying",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "baby"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A long cry holds one pitch inside 1.5-6 kHz for over a second, like a whistle."
+    }
+  },
+  {
+    "file": "baby_crying_fs668793.wav",
+    "category": "baby crying",
+    "note": "Baby crying",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "baby"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "forbid": "The recognizer is surer of cat_meow (93%) than baby_crying (81%)."
+    }
+  },
+  {
+    "file": "dog_barking_fs832435.wav",
+    "category": "dog barking",
+    "note": "Dog barking",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "dog"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "dog_barking_far_fs440865.wav",
+    "category": "dog barking",
+    "note": "Dog barking",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "dog"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "dog_barking_fs868412.wav",
+    "category": "dog barking",
+    "note": "Dog barking",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "dog"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "cat_meowing_fs123146.wav",
+    "category": "cat meowing",
+    "note": "Cat meowing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "cat"
+    ],
+    "forbid": [
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "Short, quiet meows: cat_meow peaks at 58%."
+    }
+  },
+  {
+    "file": "cat_meowing_fs843100.wav",
+    "category": "cat meowing",
+    "note": "Cat meowing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "cat"
+    ],
+    "forbid": [
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "cat_meowing_fs757185.wav",
+    "category": "cat meowing",
+    "note": "Cat meowing",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "cat"
+    ],
+    "forbid": [
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "car_engine_idling_fs154758.wav",
+    "category": "car engine",
+    "note": "Car engine idling",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "car_engine"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "car_engine_idling_fs346861.wav",
+    "category": "car engine",
+    "note": "Car engine idling",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "car_engine"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "The recognizer splits it between bus, traffic noise and engine, all under 50%."
+    }
+  },
+  {
+    "file": "car_engine_idling_fs616598.wav",
+    "category": "car engine",
+    "note": "Car engine idling",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "car_engine"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "traffic_passing_fs518411.wav",
+    "category": "car engine",
+    "note": "Cars passing on a road",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "traffic",
+      "car_engine",
+      "motorbike",
+      "truck"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "door_slam_fs462665.wav",
+    "category": "door",
+    "note": "Wooden door opened, closed and slammed",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "door"
+    ],
+    "forbid": [
+      "cat",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "door_closing_fs614822.wav",
+    "category": "door",
+    "note": "A door closed several times",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "door"
+    ],
+    "forbid": [
+      "cat",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "smoke_alarm_fs369848.wav",
+    "category": "smoke alarm",
+    "note": "Smoke alarm sounding (beeps at about 3.3 kHz)",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "smoke"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "Close-up recording: the echo fills all but 0.05 s between beeps, so they join into one long tone."
+    }
+  },
+  {
+    "file": "smoke_alarm_fs530094.wav",
+    "category": "smoke alarm",
+    "note": "Smoke alarm sounding (beeps at about 3.3 kHz)",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "smoke"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "smoke_alarm_fs680073.wav",
+    "category": "smoke alarm",
+    "note": "Smoke alarm sounding (beeps at about 3.3 kHz)",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "smoke"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "microwave_beeps_fs70763.wav",
+    "category": "microwave",
+    "note": "Microwave beeping",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "microwave"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "beep and microwave_oven both peak at 54%."
+    }
+  },
+  {
+    "file": "microwave_beeps_fs638160.wav",
+    "category": "microwave",
+    "note": "Microwave beeping",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "microwave"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "microwave_beeps_fs389214.wav",
+    "category": "microwave",
+    "note": "Microwave beeping",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "microwave"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "tap_running_fs771248.wav",
+    "category": "background",
+    "note": "Kitchen tap running",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "tap"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "tap_running_fs212177.wav",
+    "category": "background",
+    "note": "Kitchen tap running",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "tap"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "frying_fs873540.wav",
+    "category": "background",
+    "note": "Sausages frying",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "talking_room_fs411888.wav",
+    "category": "background",
+    "note": "Room full of people talking",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "talking"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "talking_restaurant_fs474740.wav",
+    "category": "background",
+    "note": "Restaurant chatter with cutlery",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [
+      "talking"
+    ],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "expect": "Distant chatter: speech peaks at 59%."
+    }
+  },
+  {
+    "file": "tv_room_fs829281.wav",
+    "category": "background",
+    "note": "TV in the living room, knife chopping in the kitchen",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "tv_room_fs760987.wav",
+    "category": "background",
+    "note": "Washing dishes, TV playing in the next room",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ]
+  },
+  {
+    "file": "music_room_fs868623.wav",
+    "category": "background",
+    "note": "Live music session in a room (harmonica, guitar)",
+    "minWhistles": 0,
+    "maxWhistles": 0,
+    "expectAny": [],
+    "forbid": [
+      "cat",
+      "door",
+      "dog",
+      "baby",
+      "smoke",
+      "doorbell",
+      "glass"
+    ],
+    "knownHard": {
+      "whistles": "A held harmonica note is a steady tone inside the whistle band."
+    }
+  }
+]

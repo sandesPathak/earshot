@@ -100,7 +100,7 @@ struct SurroundingsLog {
         let musicPlaying = confidences.contains { SoundCatalog.musicAndVoiceLabels.contains($0.key) && $0.value >= 0.6 }
         var passed: [String: [String: Double]] = [:]
         for (label, confidence) in confidences where !Self.ignored.contains(label) {
-            let sound = SoundCatalog.sound(forLabel: label)
+            let sound = SoundCatalog.sound(forLabel: label, in: confidences)
             guard !muted.contains(sound.id) else { continue }
             var needed = sound.group == "Other" ? otherConfidence : catalogConfidence
             if musicPlaying && !SoundCatalog.musicAndVoiceLabels.contains(label) {
