@@ -23,7 +23,8 @@ final class SpectrumAnalyzer {
     private let window: [Float]
     private var real: [Float]
     private var imag: [Float]
-    private var power: [Float]
+    /// The latest frame's power spectrum, read by TeachTap for taught sounds.
+    private(set) var power: [Float]
 
     init(fftSize: Int = 2048) {
         precondition(fftSize > 0 && fftSize & (fftSize - 1) == 0, "fftSize must be a power of two")

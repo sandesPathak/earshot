@@ -64,6 +64,10 @@ struct TrackerDetailSheet: View {
 
             if sound.usesWhistleDetector {
                 WhistleTuning(engine: engine)
+                LearnCookerSection(engine: engine)
+            }
+            if sound.isTaught {
+                TaughtSoundSection(engine: engine, soundID: sound.id, onDeleted: { dismiss() })
             }
 
             if sound.id == "dog" {

@@ -34,6 +34,10 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
     var onClassifierRestart: (@MainActor () -> Void)?
     /// Rolling audio for sound clips; empty unless clips are turned on.
     let clipTap = ClipTap()
+    /// A sound the user taught Earshot was heard (its "taught:" sound id).
+    var onTaughtSound: (@MainActor (String) -> Void)?
+    /// Listens for taught sounds and records frames while teaching.
+    let teachTap = TeachTap()
 
     private let queue = DispatchQueue(label: "whistlecounter.audio", qos: .userInitiated)
     private let spectrum = SpectrumAnalyzer(fftSize: 2048)
@@ -142,12 +146,15 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
         let fftSize = spectrum.fftSize
         let dt = Double(hop) / sampleRate
         while pending.count >= fftSize {
-            let frame = spectrum.analyze(pending[0..<fftSize], sampleRate: sampleRate, band: Self.whistleBand)
+            let frame = spectrum.analyze(pending[0..<fftSize], sampleRate: sampleRate, band: detector.settings.band)
             pending.removeFirst(hop)
 
             source = playback.feed(frame, dt: dt)
             if detector.process(frame, dt: dt) {
                 publish { $0.onWhistle?() }
+            }
+            for id in teachTap.process(power: spectrum.power, frame: frame, sampleRate: sampleRate, fftSize: fftSize) {
+                publish { $0.onTaughtSound?(id) }
             }
             framesSinceLevelPublish += 1
             loudestSincePublish = max(loudestSincePublish, frame.totalDb)

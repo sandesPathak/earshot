@@ -13,6 +13,7 @@ struct AddSoundSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if search.isEmpty {
+                        TaughtSoundsGroup(engine: engine, columns: columns, tile: { tile($0) }, onSaved: { dismiss() })
                         ForEach(SoundCatalog.groups, id: \.self) { group in
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(group).font(.title3.weight(.bold))

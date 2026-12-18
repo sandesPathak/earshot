@@ -60,7 +60,7 @@ final class ListeningEngine {
     /// Cooker mode: dish presets, low-flame timer, spoken counts (ListeningEngine+Cooker.swift).
     let cooker = CookerController()
 
-    @ObservationIgnored private let pipeline: AudioPipeline
+    @ObservationIgnored let pipeline: AudioPipeline
     @ObservationIgnored private let mic: MicCapture
     @ObservationIgnored private let alarm = AlarmPlayer()
     @ObservationIgnored private let liveActivity = LiveActivityController()
@@ -90,6 +90,8 @@ final class ListeningEngine {
         mic.onResumed = { [weak self] in self?.addLog("Resumed after \($0)"); self?.health.micRestarted() }
         pipeline.onClassifierRestart = { [weak self] in self?.health.recognizerRestarted() }
         health.restartMic = { [weak self] in self?.mic.restart(reason: $0) }
+        pipeline.onTaughtSound = { [weak self] in self?.handleTaughtSound($0) }
+        pipeline.teachTap.update(models: TaughtSoundStore.shared.models())
         mic.onFailedToResume = { [weak self] reason in
             self?.health.failed()
             self?.isListening = false
@@ -323,6 +325,17 @@ final class ListeningEngine {
         }
     }
 
+    /// A sound the user taught Earshot: logged and counted like a catalog sound.
+    private func handleTaughtSound(_ soundID: String) {
+        EventRecorder.shared.record("taughtSound", ["sound": soundID])
+        guard isListening, !mutedSounds.contains(soundID), !hooks.ignoringPlayback else { return }
+        surroundings.note(soundID, at: Date(), peakDb: hooks.recentPeakDb())
+        diary.note(soundID, at: Date())
+        hooks.timelineUpdated(timeline)
+        syncLiveActivity()
+        if let i = trackers.firstIndex(where: { $0.soundID == soundID }) { record(event: i) }
+    }
+
     private func handleSounds(_ confidences: [String: Double]) {
         health.soundsArrived()
         guard !hooks.ignoringPlayback else { return }
@@ -527,6 +540,7 @@ final class ListeningEngine {
         var settings = DetectorSettings()
         settings.sensitivityDb = Float(sensitivityDb)
         settings.minWhistleSeconds = minWhistleSeconds
+        CookerCalibrationStore.load()?.apply(to: &settings)
         pipeline.update(settings: settings)
     }
 
