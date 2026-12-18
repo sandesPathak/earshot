@@ -38,12 +38,19 @@ struct RealClipResult {
     let whistles: Int
     /// Whistles AudioPipeline reported while streaming (the same detector, the mic's path).
     let pipelineWhistles: Int
+    /// What the app's whistle veto made of the detector's whistles.
+    let verdicts: [WhistleVerdict]
     /// Sound IDs SurroundingsLog listed from the classifier's results.
     let listed: Set<String>
     /// The classifier's three surest labels over the whole clip, for reading failures.
     let topLabels: [(label: String, confidence: Double)]
 
-    var whistlesPass: Bool { (clip.minWhistles...clip.maxWhistles).contains(whistles) }
+    /// Whistles the app counts: the detector's, less the ones the recognizer vetoed.
+    var counted: Int { verdicts.filter { if case .count = $0 { true } else { false } }.count }
+    var ignoredBecause: [String] {
+        verdicts.compactMap { if case let .ignore(_, because) = $0 { because } else { nil } }
+    }
+    var whistlesPass: Bool { (clip.minWhistles...clip.maxWhistles).contains(counted) }
     var expectPass: Bool { clip.expectAny.isEmpty || !listed.isDisjoint(with: clip.expectAny) }
     var forbiddenHeard: [String] { clip.forbid.filter(listed.contains).sorted() }
     var forbidPass: Bool { forbiddenHeard.isEmpty }
@@ -52,7 +59,7 @@ struct RealClipResult {
 
 /// Anchor class for finding the test bundle.
 final class RealRecordingProbe {
-    private static let sampleRate = 44_100.0
+    static let sampleRate = 44_100.0
 
     /// Quiet added after every clip: on the phone listening carries on after a sound stops, so a
     /// short doorbell still lands in several of the classifier's overlapping 3 s windows.
@@ -60,66 +67,73 @@ final class RealRecordingProbe {
 
     /// Mono float samples with any requested quiet in front and the listening tail after.
     static func samples(for clip: RealClip) throws -> [Float] {
-        let file = try AVAudioFile(forReading: RealClip.folder.appendingPathComponent(clip.file))
-        precondition(file.processingFormat.sampleRate == sampleRate, "\(clip.file): expected 44.1 kHz")
+        let loaded = try samples(at: RealClip.folder.appendingPathComponent(clip.file), padStart: clip.padStartSeconds ?? 0)
+        precondition(loaded.rate == sampleRate, "\(clip.file): expected 44.1 kHz")
+        return loaded.audio
+    }
+
+    /// Any mono clip, at its own sample rate, with quiet in front and the listening tail after.
+    static func samples(at url: URL, padStart: Double = 0) throws -> (audio: [Float], rate: Double) {
+        let file = try AVAudioFile(forReading: url)
+        let rate = file.processingFormat.sampleRate
         let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
         try file.read(into: buffer)
         let audio = Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength)))
-        return roomQuiet(seconds: clip.padStartSeconds ?? 0) + audio + roomQuiet(seconds: tailSeconds)
+        return (roomQuiet(seconds: padStart, rate: rate) + audio + roomQuiet(seconds: tailSeconds, rate: rate), rate)
     }
 
     /// Very low noise rather than digital silence, like a quiet room. Seeded so runs repeat exactly.
-    private static func roomQuiet(seconds: Double) -> [Float] {
+    private static func roomQuiet(seconds: Double, rate: Double) -> [Float] {
         var state: UInt32 = 12345
-        return (0..<Int(seconds * sampleRate)).map { _ in
+        return (0..<Int(seconds * rate)).map { _ in
             state = state &* 1_664_525 &+ 1_013_904_223
             return (Float(state >> 8) / Float(1 << 24) - 0.5) * 0.001
         }
     }
 
-    /// The same path WhistleDetectorTests use: 2048-point FFT, 1024-sample hop.
-    static func countWhistles(_ audio: [Float]) -> Int {
+    /// The same path WhistleDetectorTests use: 2048-point FFT, 1024-sample hop. Returns the
+    /// audio time (seconds) at which each whistle was confirmed.
+    static func whistleTimes(_ audio: [Float], rate: Double = sampleRate) -> [Double] {
         let analyzer = SpectrumAnalyzer(fftSize: 2048)
         let detector = WhistleDetector()
         let hop = 1024
-        let dt = Double(hop) / sampleRate
-        var count = 0
+        let dt = Double(hop) / rate
+        var times: [Double] = []
         var start = 0
         while start + 2048 <= audio.count {
-            let frame = analyzer.analyze(audio[start..<start + 2048], sampleRate: sampleRate, band: AudioPipeline.whistleBand)
-            if detector.process(frame, dt: dt) { count += 1 }
+            let frame = analyzer.analyze(audio[start..<start + 2048], sampleRate: rate, band: AudioPipeline.whistleBand)
+            if detector.process(frame, dt: dt) { times.append(Double(start + 2048) / rate) }
             start += hop
         }
-        return count
+        return times
     }
 
     /// Collects what the pipeline reports. A class, because the callbacks and the waiting loop share it.
     @MainActor
     private final class Collector {
-        var log = SurroundingsLog()
-        var results = 0
+        var results: [[String: Double]] = []
         var whistles = 0
-        var peaks: [String: Double] = [:]
-        private let start = Date(timeIntervalSince1970: 2_000_000)
-
-        func take(_ confidences: [String: Double]) {
-            // The engine feeds each result as it lands; results come every 0.75 s of audio.
-            log.feed(confidences, source: .unknown, at: start.addingTimeInterval(Double(results) * 0.75))
-            results += 1
-            peaks.merge(confidences, uniquingKeysWith: max)
-        }
     }
 
-    /// Streams the clip through AudioPipeline in tap-sized buffers, like StreamingClassifierTests,
-    /// and feeds every classifier result to a SurroundingsLog, as the engine does.
+    /// What the pipeline reported for one stretch of audio.
+    struct Streamed {
+        /// Every classifier result in order. Result `i` covers audio from `0.75 i` to `0.75 i + 3` s.
+        let results: [[String: Double]]
+        /// Whistles AudioPipeline reported (the mic's path).
+        let pipelineWhistles: Int
+
+        /// The audio time at which result `i` has been heard in full: the end of its window.
+        static func resultTime(_ index: Int) -> Double { Double(index) * 0.75 + 3 }
+    }
+
+    /// Streams audio through AudioPipeline in tap-sized buffers, like StreamingClassifierTests.
     @MainActor
-    static func run(_ clip: RealClip) async throws -> RealClipResult {
-        let audio = try samples(for: clip)
-        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+    static func stream(_ audio: [Float], rate: Double = sampleRate) async throws -> Streamed {
+        let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
         let pipeline = AudioPipeline()
         let collector = Collector()
         pipeline.onWhistle = { collector.whistles += 1 }
-        pipeline.onSounds = { collector.take($0) }
+        pipeline.onSounds = { collector.results.append($0) }
         try pipeline.prepare(format: format)
 
         let chunk = 4800
@@ -131,14 +145,53 @@ final class RealRecordingProbe {
             audio.withUnsafeBufferPointer { source in
                 buffer.floatChannelData![0].update(from: source.baseAddress! + position, count: count)
             }
-            pipeline.ingest(buffer, at: AVAudioTime(sampleTime: AVAudioFramePosition(position), atRate: sampleRate))
+            pipeline.ingest(buffer, at: AVAudioTime(sampleTime: AVAudioFramePosition(position), atRate: rate))
             position += count
         }
-        await waitForResults(collector, seconds: Double(audio.count) / sampleRate)
+        await waitForResults(collector, seconds: Double(audio.count) / rate)
+        return Streamed(results: collector.results, pipelineWhistles: collector.whistles)
+    }
 
-        let top = collector.peaks.sorted { $0.value > $1.value }.prefix(3).map { (label: $0.key, confidence: $0.value) }
-        return RealClipResult(clip: clip, whistles: countWhistles(audio), pipelineWhistles: collector.whistles,
-                              listed: Set(collector.log.entries.map(\.soundID)), topLabels: Array(top))
+    /// Runs a clip through the detector and the pipeline, and feeds every classifier result to a
+    /// SurroundingsLog, as the engine does.
+    @MainActor
+    static func run(_ clip: RealClip) async throws -> RealClipResult {
+        let audio = try samples(for: clip)
+        let streamed = try await stream(audio)
+        let start = Date(timeIntervalSince1970: 2_000_000)
+        var log = SurroundingsLog()
+        var peaks: [String: Double] = [:]
+        for (index, confidences) in streamed.results.enumerated() {
+            log.feed(confidences, source: .unknown, at: start.addingTimeInterval(Streamed.resultTime(index)))
+            peaks.merge(confidences, uniquingKeysWith: max)
+        }
+        let top = peaks.sorted { $0.value > $1.value }.prefix(3).map { (label: $0.key, confidence: $0.value) }
+        let whistleTimes = whistleTimes(audio)
+        return RealClipResult(clip: clip, whistles: whistleTimes.count, pipelineWhistles: streamed.pipelineWhistles,
+                              verdicts: verdicts(whistleTimes: whistleTimes, results: streamed.results),
+                              listed: Set(log.entries.map(\.soundID)), topLabels: Array(top))
+    }
+
+    /// Replays the whistles and the recognizer's answers in the order the app gets them, through
+    /// the app's WhistleVeto. Answer `i` arrives once its window has been heard.
+    static func verdicts(whistleTimes: [Double], results: [[String: Double]]) -> [WhistleVerdict] {
+        let start = Date(timeIntervalSince1970: 2_000_000)
+        let whistles = whistleTimes.map { (time: $0, answer: nil as [String: Double]?) }
+        let answers = results.enumerated().map { (time: Streamed.resultTime($0.offset), answer: Optional($0.element)) }
+        // A whistle and an answer at the same moment: the answer is the next one, not the last.
+        let events = (whistles + answers).sorted { $0.time != $1.time ? $0.time < $1.time : $0.answer == nil }
+        var veto = WhistleVeto()
+        var verdicts: [WhistleVerdict] = []
+        for event in events {
+            let now = start.addingTimeInterval(event.time)
+            verdicts += veto.timeUp(at: now)
+            if let answer = event.answer {
+                verdicts += veto.answerArrived(answer, at: now)
+            } else {
+                verdicts += veto.whistleHeard(at: now)
+            }
+        }
+        return verdicts + veto.timeUp(at: .distantFuture)
     }
 
     /// Results land on the main actor after the audio queue drains. Waits until about as many
@@ -150,9 +203,9 @@ final class RealRecordingProbe {
         var steadyTicks = 0
         for _ in 0..<200 {
             try? await Task.sleep(for: .milliseconds(50))
-            steadyTicks = collector.results == last ? steadyTicks + 1 : 0
-            last = collector.results
-            if collector.results >= expected - 1 && steadyTicks >= 6 { return }
+            steadyTicks = collector.results.count == last ? steadyTicks + 1 : 0
+            last = collector.results.count
+            if collector.results.count >= expected - 1 && steadyTicks >= 6 { return }
         }
     }
 }
@@ -166,7 +219,7 @@ enum RealRecordingReport {
             let whistleRange = clip.minWhistles == clip.maxWhistles ? "\(clip.minWhistles)" : "\(clip.minWhistles)-\(clip.maxWhistles)"
             let expected = "w=\(whistleRange) " + (clip.expectAny.isEmpty ? "-" : clip.expectAny.joined(separator: "|"))
             let listed = result.listed.sorted().joined(separator: ",")
-            let got = "w=\(result.whistles)/\(result.pipelineWhistles) [\(listed)]"
+            let got = "w=\(result.whistles)/\(result.pipelineWhistles)>\(result.counted) [\(listed)]"
             lines.append(pad(clip.file.replacingOccurrences(of: ".wav", with: ""), 34) + pad(expected, 30)
                          + pad(got, 44) + verdict(result))
         }
@@ -174,7 +227,8 @@ enum RealRecordingReport {
     }
 
     static func verdict(_ result: RealClipResult) -> String {
-        if result.passes { return "PASS" }
+        let vetoed = result.ignoredBecause.isEmpty ? "" : "  (ignored a whistle: \(result.ignoredBecause.joined(separator: ", ")))"
+        if result.passes { return "PASS" + vetoed }
         var problems: [String] = []
         let hard = result.clip.knownHard ?? [:]
         if !result.whistlesPass { problems.append("whistles" + (hard["whistles"] != nil ? "(known)" : "")) }
@@ -183,7 +237,7 @@ enum RealRecordingReport {
             problems.append("false " + result.forbiddenHeard.joined(separator: ",") + (hard["forbid"] != nil ? "(known)" : ""))
         }
         let top = result.topLabels.map { "\($0.label) \(Int($0.confidence * 100))" }.joined(separator: ", ")
-        return "FAIL: " + problems.joined(separator: "; ") + "  (top: \(top))"
+        return "FAIL: " + problems.joined(separator: "; ") + "  (top: \(top))" + vetoed
     }
 
     static func categories(_ results: [RealClipResult]) -> String {

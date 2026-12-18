@@ -15,12 +15,12 @@ final class RealRecordingTests: XCTestCase {
             results.append(try await RealRecordingProbe.run(clip))
         }
 
-        print("\n=== Real recordings (w=whistles: detector/pipeline) ===\n" + RealRecordingReport.table(results))
+        print("\n=== Real recordings (w=whistles: detector/pipeline>counted after the veto) ===\n" + RealRecordingReport.table(results))
         print("\n=== Per category ===\n" + RealRecordingReport.categories(results) + "\n")
 
         for result in results {
             check(result, "whistles", result.whistlesPass,
-                  "\(result.clip.file): counted \(result.whistles) whistles, expected \(result.clip.minWhistles)-\(result.clip.maxWhistles)")
+                  "\(result.clip.file): counted \(result.counted) whistles (detector \(result.whistles)), expected \(result.clip.minWhistles)-\(result.clip.maxWhistles)")
             check(result, "expect", result.expectPass,
                   "\(result.clip.file): none of \(result.clip.expectAny) listed (got \(result.listed.sorted()))")
             check(result, "forbid", result.forbidPass,

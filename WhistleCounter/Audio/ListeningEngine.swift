@@ -66,6 +66,8 @@ final class ListeningEngine {
     @ObservationIgnored private let liveActivity = LiveActivityController()
     @ObservationIgnored private var gates: [Tracker.ID: EventGate] = [:]
     @ObservationIgnored private var suggester = Suggester()
+    /// Holds each detector whistle until the recognizer has had its say.
+    @ObservationIgnored private var whistleVeto = WhistleVeto()
     private var surroundings = SurroundingsLog()
     /// Every time a sound was heard this session, saved with the summary for the sound diary.
     @ObservationIgnored private var diary = EventDiary()
@@ -154,6 +156,7 @@ final class ListeningEngine {
         for i in trackers.indices { trackers[i].resetSession() }
         gates = [:]
         lastAlerts = [:]
+        whistleVeto.reset()
         surroundings.clear()
         diary = EventDiary()
         hooks.sessionStarted()
@@ -184,6 +187,8 @@ final class ListeningEngine {
     /// Stops listening (or cancels a schedule that hasn't started) and, if anything was
     /// listened to, saves a summary and shows it.
     func stop() {
+        // A whistle still waiting for the recognizer was heard while listening, so it counts.
+        if isListening { settle(whistleVeto.timeUp(at: .distantFuture)) }
         stopAlarm()
         cooker.sessionEnded()
         scheduleTask?.cancel()
@@ -310,9 +315,32 @@ final class ListeningEngine {
 
     // MARK: Events
 
+    /// The detector heard a whistle. It waits a moment for the recognizer, which may say it was
+    /// really a baby or a smoke alarm (see WhistleVeto).
     private func handleWhistle() {
         guard !hooks.ignoringPlayback else { return }
         EventRecorder.shared.record("whistle", ["peakHz": Int(level.peakHz)])
+        settle(whistleVeto.whistleHeard(at: Date()))
+        guard let deadline = whistleVeto.nextDeadline else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+            guard let self else { return }
+            settle(whistleVeto.timeUp(at: Date()))
+        }
+    }
+
+    private func settle(_ verdicts: [WhistleVerdict]) {
+        for verdict in verdicts {
+            switch verdict {
+            case .count: countWhistle()
+            case let .ignore(_, because):
+                addLog("Ignored a whistle: \(because)")
+                EventRecorder.shared.record("whistleIgnored", ["because": because])
+            }
+        }
+    }
+
+    private func countWhistle() {
         surroundings.note(SoundCatalog.cookerWhistleID, at: Date(), peakDb: hooks.recentPeakDb())
         diary.note(SoundCatalog.cookerWhistleID, at: Date())
         hooks.timelineUpdated(timeline)
@@ -339,6 +367,7 @@ final class ListeningEngine {
     private func handleSounds(_ confidences: [String: Double]) {
         health.soundsArrived()
         guard !hooks.ignoringPlayback else { return }
+        settle(whistleVeto.answerArrived(confidences, at: Date()))
         hearingNow = confidences.filter { $0.value >= 0.15 && $0.key != "silence" }
             .sorted { $0.value > $1.value }.prefix(6)
             .map { HeardSound(label: $0.key, confidence: $0.value) }

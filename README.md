@@ -51,10 +51,11 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 
 ```
 mic (AVAudioEngine tap, 48 kHz)
- ├─ FFT (vDSP, 2048 points) ─┬─ whistle detector ──────── whistle count, alarm
+ ├─ FFT (vDSP, 2048 points) ─┬─ whistle detector ─ whistle check ─ whistle count, alarm
  │                           └─ speaker estimate (bass vs mid)
  └─ SoundAnalysis classifier (3 s windows, a result every 0.75 s)
-       └─ evidence rules ─ timeline, "right now", trackers, suggestions
+       ├─ evidence rules ─ timeline, "right now", trackers, suggestions
+       └─ whistle check: can stop a whistle that was really a baby or an alarm
 ```
 
 **Whistle detector** (`WhistleDetector.swift`). A whistle counts only when all of these hold:
@@ -64,6 +65,8 @@ mic (AVAudioEngine tap, 48 kHz)
 - its pitch stays steady.
 
 The steady-pitch rule is what stops a smoke alarm's warble or a voice from counting. After each whistle there's a cooldown so one whistle can't count twice. The sensitivity and minimum length can be adjusted in the app.
+
+**Whistle check** (`WhistleVeto.swift`). A crying baby, a close smoke alarm or a held harmonica note can pass all of those rules. So each whistle waits for the recognizer's next two results (at most 1.5 s). If it is at least 60% sure of a baby crying, a smoke alarm, or a reed or bowed instrument, the whistle isn't counted, and the activity log says *"Ignored a whistle: smoke alarm"*. It is cautious on purpose: speech, music, singing and "whistling" never stop a whistle, because a real cooker gets those labels or has them going on around it, and any hiss or whistle label keeps it. Kettles can't be told apart from cookers this way, so a kettle still counts.
 
 **Everything else** uses Apple's built-in `SNClassifySoundRequest`. Its raw output is noisy, so Earshot adds rules before listing anything:
 - **Two of the last three results:** a sound must be heard in 2 of the last 3 results, about 1.5 seconds. One-off guesses like *"cat"* or *"horse neigh"* never show up. Smoke alarms and glass breaking need only one clear result, so they're never missed.
@@ -103,7 +106,8 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
 
 There are TESTCOUNT unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
-- **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Today 29 of 45 clips pass every check, and 117 of 135 checks pass. The 18 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
+- **Whistle check:** its timing and rules on their own, and every generated clip and real cooker recording through the detector, the recognizer and the check, which must keep every real whistle.
+- **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Whistle counts go through the whistle check, as in the app; the table shows the detector's own count too. Today 33 of 45 clips pass every check, and 121 of 135 checks pass. The 14 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
 - **Recognizer:** streamed real audio to check it keeps producing results and recognises a phone ringing.
 - **Logic:** the evidence rules, scheduling, summaries and tracker counting.
 - **Sound list:** every listed sound uses a name Apple's recognizer knows, and every icon exists.
@@ -115,7 +119,8 @@ To test on a real phone through the air, run `python3 Tools/device_test.py <devi
 
 ## Limits
 
-- **Tested with generated sounds, not a real kitchen yet.** Whistles vary a lot between cookers. Use the settings sheet to tune the sensitivity and minimum whistle length.
+- **Tested on recordings, not yet in a real kitchen on the phone.** Generated clips and 45 real recordings (five of them cookers) pass through the same code the phone runs, but Earshot hasn't yet listened to a real cooker on the iPhone. Whistles vary a lot between cookers. Use the settings sheet to tune the sensitivity and minimum whistle length.
+- **Kettles count as cooker whistles.** A kettle's whistle is the same steady tone, and the recognizer hears it as music or whistling, like a cooker.
 - **The recognizer still makes mistakes.** It's Apple's general model, not one trained on your home. The rules above remove most stray guesses, and *Wrong, stop showing this sound* handles the rest.
 - **Leaving the app:** it can miss a few seconds while the app moves to the background, because the recognizer briefly fails and restarts.
 - **Lock-screen card:** iOS keeps it up for 8 hours at most. Listening carries on after it goes.

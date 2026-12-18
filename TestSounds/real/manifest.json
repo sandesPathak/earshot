@@ -327,10 +327,7 @@
       "smoke",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "whistles": "A long cry holds one pitch inside 1.5-6 kHz for over a second, like a whistle."
-    }
+    ]
   },
   {
     "file": "baby_crying_fs442655.wav",
@@ -348,10 +345,7 @@
       "smoke",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "whistles": "A long cry holds one pitch inside 1.5-6 kHz for over a second, like a whistle."
-    }
+    ]
   },
   {
     "file": "baby_crying_fs668793.wav",
@@ -619,10 +613,7 @@
       "baby",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "whistles": "Close-up recording: the echo fills all but 0.05 s between beeps, so they join into one long tone."
-    }
+    ]
   },
   {
     "file": "smoke_alarm_fs530094.wav",
@@ -865,9 +856,6 @@
       "smoke",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "whistles": "A held harmonica note is a steady tone inside the whistle band."
-    }
+    ]
   }
 ]

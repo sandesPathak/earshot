@@ -72,7 +72,8 @@ def main():
     passed = 0
     for clip, start, end in windows:
         inside = [e for e in events if start <= e["t"] <= end]
-        counted = sum(1 for e in inside if e["type"] == "whistle")
+        # The app ignores a whistle the recognizer says was a baby, an alarm or an instrument.
+        counted = sum(1 for e in inside if e["type"] == "whistle") - sum(1 for e in inside if e["type"] == "whistleIgnored")
         loudest = max((e["aboveFloorDb"] for e in inside if e["type"] == "level"), default=0)
         sources = [e.get("source", "unknown") for e in inside if e["type"] == "level"]
         decided = [s for s in sources if s != "unknown"]
