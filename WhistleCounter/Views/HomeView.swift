@@ -34,11 +34,11 @@ struct HomeView: View {
             .padding(.bottom, 24)
             .animation(.snappy, value: engine.suggestion)
         }
-        .background(Theme.background)
+        .background(GlassBackdrop(tints: engine.rightNow.map { Color(hex: $0.sound.tint) }))
         .navigationTitle("Earshot")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                Button { showSettings = true } label: { Image(systemName: "gearshape").toolbarGlass() }
                     .accessibilityLabel("Settings")
             }
         }
@@ -97,24 +97,25 @@ private struct ListenButton: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .foregroundStyle(engine.isActive ? Theme.alarm : .white)
-                    .background(engine.isActive ? Theme.card : Theme.accent,
-                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous),
+                           tint: engine.isActive ? nil : Theme.accent, interactive: true)
             }
+            .buttonStyle(.plain)
             if !engine.isActive {
                 Button { showSchedule = true } label: {
                     Image(systemName: "clock")
                         .font(.title3.weight(.semibold))
                         .frame(width: 54, height: 54)
                         .foregroundStyle(Theme.accent)
-                        .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous), interactive: true)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Schedule listening")
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 4)
-        .background(.bar)
         .sensoryFeedback(.impact, trigger: engine.isListening)
     }
 }

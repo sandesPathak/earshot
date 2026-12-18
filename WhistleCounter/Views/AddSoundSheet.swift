@@ -36,7 +36,7 @@ struct AddSoundSheet: View {
                 }
                 .padding(20)
             }
-            .background(Theme.background)
+            .background(GlassBackdrop())
             .navigationTitle("Listen for")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, prompt: "Doorbell, kettle, dog…")
@@ -70,7 +70,7 @@ struct AddSoundSheet: View {
             }
             .padding(.vertical, 14).padding(.horizontal, 6)
             .frame(maxWidth: .infinity)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .glass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color(hex: sound.tint), lineWidth: tracked ? 2 : 0))
             .overlay(alignment: .topTrailing) {

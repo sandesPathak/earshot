@@ -44,7 +44,7 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .glass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 

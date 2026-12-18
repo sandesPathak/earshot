@@ -78,6 +78,7 @@
 		882E167275E466DC28B4A78F /* ClipTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3AF173B8158FE55B424BF4 /* ClipTap.swift */; };
 		8A111571C130FA50DC61AB03 /* RemoteAlertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8E94942D681C8D0C3D6AA2 /* RemoteAlertTests.swift */; };
 		8B339C576FF2E9297BA0D824 /* RemoteAlerter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D49883BD0B00FEFC7CB953 /* RemoteAlerter.swift */; };
+		90FDB1D1361351B47D06A919 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04AC42A65168210730F41839 /* Glass.swift */; };
 		910B25BBBF79C7E75C2AECF9 /* WatchingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CED009AE0266427DDC1FF73 /* WatchingSection.swift */; };
 		9416030041B8D2701697B2CB /* TrackerLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 708DB7B119DE26150C3C78A5 /* TrackerLogicTests.swift */; };
 		975F381FEFA06975E8C0FCBD /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1D619FE7766DCE553E8E5 /* Theme.swift */; };
@@ -196,6 +197,7 @@
 		010D4C6A5FF65F68DA96008F /* TaughtSoundViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaughtSoundViews.swift; sourceTree = "<group>"; };
 		02AEB162304C3EC3EE1C2228 /* SoundTeacher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundTeacher.swift; sourceTree = "<group>"; };
 		03234948E4206AE9652C1077 /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+		04AC42A65168210730F41839 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		072A5A18A34986173E261CC2 /* WhistleVetoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleVetoTests.swift; sourceTree = "<group>"; };
 		074ADDD39E11D6BE8ADB25BE /* TaughtSoundDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaughtSoundDetector.swift; sourceTree = "<group>"; };
 		0B950E597BCA9CA09A5B5BDE /* CookerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookerSheet.swift; sourceTree = "<group>"; };
@@ -449,6 +451,7 @@
 				0B950E597BCA9CA09A5B5BDE /* CookerSheet.swift */,
 				1FE301EFFD2BF82AAA5A3203 /* CookerViews.swift */,
 				FD480B8089DE99EBA636FBD2 /* CookerVoiceSection.swift */,
+				04AC42A65168210730F41839 /* Glass.swift */,
 				6352D91AA3601FD0803199D2 /* HomeView.swift */,
 				8F962E3ACBE3DECF4D4B6708 /* RemoteAlertsView.swift */,
 				C60AADBE38E4285C32575C79 /* RightNowCard.swift */,
@@ -850,6 +853,7 @@
 				F43B988390E38BB67C9E14B4 /* EventHooks+Demo.swift in Sources */,
 				FB3C4294E70766011443236F /* EventHooks.swift in Sources */,
 				A0F7B63D7643574CD7176C11 /* EventRecorder.swift in Sources */,
+				90FDB1D1361351B47D06A919 /* Glass.swift in Sources */,
 				F59DC32E6218446113B31B80 /* HomeView.swift in Sources */,
 				EFC18DF1A9D2E7BACA397078 /* InsightsSetup.swift in Sources */,
 				B16D717E7F3F890E7A503FE4 /* Keychain.swift in Sources */,

@@ -25,7 +25,7 @@ struct TrendsView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        .background(Theme.background)
+        .background(GlassBackdrop())
         .navigationTitle("Trends")
         .navigationBarTitleDisplayMode(.inline)
     }
