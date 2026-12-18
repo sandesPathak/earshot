@@ -11,6 +11,7 @@ struct AlarmTakeover: View {
         let sound = tracker.sound
         let tint = Color(hex: sound.tint)
         let text = Color.white
+        let cookerLines = sound.usesWhistleDetector ? engine.cookerAlarmLines : nil
 
         VStack(spacing: 0) {
             Spacer()
@@ -32,16 +33,17 @@ struct AlarmTakeover: View {
                 withAnimation(.easeOut(duration: 1.2).repeatForever(autoreverses: false)) { pulse = true }
             }
 
-            Text(headline(sound))
+            Text(cookerLines?.headline ?? headline(sound))
                 .font(.system(size: 32, weight: .bold))
                 .multilineTextAlignment(.center)
                 .padding(.top, 36)
-            Text("\(sound.name): \(tracker.countLine)")
+            Text(cookerLines?.detail ?? "\(sound.name): \(tracker.countLine)")
                 .font(.body.weight(.medium))
                 .opacity(0.8)
                 .padding(.top, 8)
             Spacer()
 
+            CookerTimerOfferButton(engine: engine)
             Button { engine.stopAlarm() } label: {
                 Text("Stop alarm")
                     .font(.title2.weight(.bold))

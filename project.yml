@@ -21,6 +21,7 @@ targets:
         NSMicrophoneUsageDescription: "Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere."
         UIBackgroundModes: [audio]
         NSSupportsLiveActivities: true
+        NSAlarmKitUsageDescription: "Rings the cooker alarm and the low-flame timer even when the phone is on silent or in a Focus."
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:

@@ -52,6 +52,8 @@ struct ListenActivityAttributes: ActivityAttributes {
         var endsAt: Date? = nil
         /// Set on the final card, after listening stops.
         var summary: Wrap? = nil
+        /// Cooker mode: dish, progress, low-flame timer (CookerActivity.swift).
+        var cooker: CookerActivityInfo? = nil
     }
 
     /// What a finished session heard, left on the lock screen.
