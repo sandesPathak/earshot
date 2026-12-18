@@ -21,6 +21,16 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 ## What it does
 
 - **Counts cooker whistles** with its own detector, built for that sound. It rings a full-screen alarm at the number you choose (3 by default).
+- **Cooker mode.** Pick a dish (rice, dal, rajma or chole, potatoes, mutton, or your own) and Earshot sets the whistles and an optional low-flame timer:
+  - a gentle alert on the first whistle;
+  - the count read out loud in English, Hindi or Nepali;
+  - a warning if no whistle has come after 15 minutes;
+  - a timer that counts down on the lock screen after the last whistle;
+  - ringing again if the cooker keeps whistling after you stop the alarm;
+  - +1 / −1 buttons on the lock screen;
+  - on iOS 26 and later, alarms that ring through silent mode and Focus.
+- **Learn my cooker.** Record one or two real whistles and Earshot tunes its detector to your cooker, within safe limits.
+- **Teach it your own sounds.** Play your doorbell, washing machine or microwave 3 to 5 times plus a few seconds of room sound. Earshot learns the pattern on the phone (it keeps a fingerprint, not the recording), tests itself, and then listens for it like any other sound.
 - **Recognises about 300 everyday sounds** with Apple's on-device sound recognizer. Pick any of them to count, each in its own way:
   - ring an alarm at a number,
   - send a notification every time,
@@ -38,6 +48,12 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 - **Keeps going with the phone locked.** The lock screen and Dynamic Island show the main sound, the other sounds in the room, recent sounds with their times, and your counts. A ringing alarm has a **Stop alarm** button right on the lock screen.
 - **Guesses whether a sound came from a speaker.** For music and voices, it estimates whether they're live or coming from a phone or small speaker.
 - **Siri:** *"Start Earshot"*, *"Check Earshot"*, *"Stop Earshot"*.
+- **Alert rules for each sound:** how long it must last (*"alert after 30 seconds of crying"*), how sensitive to be, the time between alerts, and quiet hours when it only counts.
+- **Tells you if it stops listening.** If the app is closed or stops hearing audio, a notification says so. The lock screen shows when Earshot last checked, and summaries list any gaps (*"Not listening 2:13–2:14 AM, a phone call"*).
+- **Widgets and a Control Center button** for the home screen, lock screen and StandBy: the cooker count, how long it's been listening, or the last summary.
+- **Trends and tags.** Charts across your last 14 sessions, with tags like *late meal* or *window open*: *"Snoring averaged 42 min on nights tagged alcohol vs 18 min otherwise."*
+- **Sound diary export.** Every time a sound was heard across a date range, as CSV or PDF. Handy when a council asks for a log of a neighbour's barking dog.
+- **Flash a light** in Apple Home when an alert goes off (while Earshot is open), and **play a calming sound** when the dog keeps barking. Both are off by default.
 - **Says how loud it was.** Each sound shows its loudest moment, e.g. *"Loud, about 75 dB"*, and every summary names the loudest moment of the session (*"Loudest: dog barking at 2:13 AM, very loud"*). The phone's mic isn't calibrated, so the dB figure is approximate (see *How it works*).
 - **Sound clips, if you want them (off by default).** Earshot can keep about 10 seconds of audio around each new sound, from 4 s before to 6 s after, so you can replay it and hear whether it was crying or a sneeze. Play them from the sound's details or from a summary. At most one clip per sound a minute, at most 200 clips or 100 MB, and they're deleted after 1, 7 or 30 days (7 by default).
 - **Alerts to another phone (off by default).** Sends a short text, never audio, when an alarm rings, when a counted sound is heard, or when a safety sound (smoke alarm, glass breaking, siren) is heard. It uses free services and needs no account with Apple: [ntfy](https://ntfy.sh) (install the free app on the other phone and subscribe to your topic), a Telegram bot, or any webhook, such as Home Assistant's. There's a *Send test* button; a failed alert is retried once and then noted in the Activity log.
@@ -45,6 +61,7 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 <p align="center">
   <img src="docs/screenshots/sound-detail.png" width="230" alt="Details for one sound: when it was heard and the recognizer's guesses">
   <img src="docs/screenshots/schedule.png" width="230" alt="Schedule sheet with start and stop times">
+  <img src="docs/screenshots/cooker.png" width="230" alt="Cooker mode: dish presets with whistle counts and a low-flame timer">
 </p>
 
 ## How it works
@@ -97,7 +114,7 @@ cd earshot
 
 The Xcode project and folders are still called `WhistleCounter`, its name before it could hear more than whistles.
 
-The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`. Add `-democlips` to save made-up sound clips for the demo sounds.
+The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`, `gaps`, `cooker`, `history`. Add `-democlips` to save made-up sound clips for the demo sounds.
 
 ## Tests
 
@@ -106,7 +123,7 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-There are TESTCOUNT unit tests:
+There are 319 unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
 - **Whistle check:** its timing and rules on their own, and every generated clip and real cooker recording through the detector, the recognizer and the check, which must keep every real whistle.
 - **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Whistle counts go through the whistle check, as in the app; the table shows the detector's own count too. Today 35 of 45 clips pass every check, and 123 of 135 checks pass. The 12 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
