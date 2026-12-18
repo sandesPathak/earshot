@@ -4,11 +4,12 @@ import Foundation
 /// "nothing was heard" is never mistaken for "nothing happened".
 struct ListeningGap: Codable, Equatable, Identifiable {
     enum Reason: String, Codable {
-        case interruption, recognizerRestart, micRestart, noAudio
+        case interruption, recognizerRestart, micRestart, noAudio, appClosed
 
         /// Ends the sentence "Not listening 2:13–2:14 AM, …".
         var phrase: String {
             switch self {
+            case .appClosed: "Earshot was closed"
             case .interruption: "a phone call or Siri"
             case .recognizerRestart: "the sound recognizer restarted"
             case .micRestart: "the microphone restarted"
@@ -19,6 +20,7 @@ struct ListeningGap: Codable, Equatable, Identifiable {
         /// When gaps merge, the reason a person can act on wins over the technical ones.
         var priority: Int {
             switch self {
+            case .appClosed: 4
             case .interruption: 3
             case .noAudio: 2
             case .micRestart: 1

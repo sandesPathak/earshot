@@ -23,8 +23,9 @@ extension Color {
     }
 }
 
-/// Ring of one segment per expected event; filled segments take the sound's colour.
-/// The next one fills with `liveFill` (0...1) as a sound builds toward counting.
+/// Ring of one segment per expected event, like the cooker's whistles. Done segments fill with
+/// the sound's colour in a light gradient with a soft glow; the next one fills with `liveFill`
+/// (0...1) as a sound builds toward counting. A full ring glows a little brighter.
 struct CountRing: View {
     let count: Int
     let target: Int
@@ -35,29 +36,94 @@ struct CountRing: View {
 
     var body: some View {
         let segments = max(target, 1)
-        let gap = segments == 1 ? 0 : min(0.035, 0.3 / Double(segments))
+        // Gaps scale with the line so round caps never touch, however many segments there are.
+        let gap = segments == 1 ? 0 : min(0.06, max(0.02, Double(lineWidth) / 220 + 0.012))
         let span = 1.0 / Double(segments)
+        let done = count >= target
         ZStack {
             ForEach(0..<segments, id: \.self) { index in
                 let start = Double(index) * span + gap / 2
                 let end = Double(index + 1) * span - gap / 2
-                arc(start, end, emptyColor)
+                arc(start, end, AnyShapeStyle(emptyColor))
                 if index < count {
-                    arc(start, end, tint)
+                    arc(start, end, AnyShapeStyle(fill))
+                        .shadow(color: tint.opacity(done ? 0.55 : 0.3), radius: lineWidth * (done ? 0.6 : 0.35))
+                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 } else if index == count && liveFill > 0.02 {
-                    arc(start, start + (end - start) * min(liveFill, 1), tint.opacity(0.45))
+                    arc(start, start + (end - start) * min(liveFill, 1), AnyShapeStyle(tint.opacity(0.45)))
                 }
             }
         }
         .rotationEffect(.degrees(-90))
         .padding(lineWidth / 2)
+        .animation(.snappy(duration: 0.4), value: count)
+        .animation(.easeOut(duration: 0.25), value: liveFill)
     }
 
-    private func arc(_ from: Double, _ to: Double, _ color: Color) -> some View {
+    private var fill: LinearGradient {
+        LinearGradient(colors: [tint.mix(with: .white, by: 0.25), tint], startPoint: .top, endPoint: .bottom)
+    }
+
+    private func arc(_ from: Double, _ to: Double, _ style: AnyShapeStyle) -> some View {
         Circle().trim(from: from, to: to)
-            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
     }
 }
+
+/// A rounded bar showing how full something is: a soft track, and a fill in the given colour
+/// with a light top edge and a faint glow, so it matches the glass cards.
+struct Meter: View {
+    /// 0...1
+    let value: Double
+    var tint: Color = Theme.accent
+    var height: CGFloat = 8
+    /// Off for meters that update many times a second, where animation would lag behind.
+    var animated = true
+
+    var body: some View {
+        GeometryReader { geo in
+            let fraction = min(max(value, 0), 1)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.07))
+                if fraction > 0 {
+                    Capsule()
+                        .fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint],
+                                             startPoint: .leading, endPoint: .trailing))
+                        .overlay(alignment: .top) {
+                            Capsule().fill(.white.opacity(0.35))
+                                .frame(height: max(1, height * 0.3))
+                                .padding(.horizontal, height * 0.4)
+                                .padding(.top, height * 0.12)
+                        }
+                        .frame(width: max(height, geo.size.width * fraction))
+                        .shadow(color: tint.opacity(0.3), radius: height * 0.5, y: 1)
+                }
+            }
+        }
+        .frame(height: height)
+        .animation(animated ? .snappy(duration: 0.35) : nil, value: value)
+    }
+}
+
+/// A countdown as a bar that empties, for the low-flame timer and recording limits.
+struct CountdownMeter: View {
+    let start: Date
+    let end: Date
+    var tint: Color = Theme.accent
+    var height: CGFloat = 6
+    /// True: the bar empties as time runs out. False: it fills up.
+    var empties = true
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let total = max(end.timeIntervalSince(start), 1)
+            let gone = min(max(context.date.timeIntervalSince(start) / total, 0), 1)
+            Meter(value: empties ? 1 - gone : gone, tint: tint, height: height)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 
 /// A sound's symbol in a soft circle of its colour.
 struct SoundIcon: View {

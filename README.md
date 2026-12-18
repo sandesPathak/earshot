@@ -49,6 +49,7 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 - **Guesses whether a sound came from a speaker.** For music and voices, it estimates whether they're live or coming from a phone or small speaker.
 - **Siri:** *"Start Earshot"*, *"Check Earshot"*, *"Stop Earshot"*.
 - **Alert rules for each sound:** how long it must last (*"alert after 30 seconds of crying"*), how sensitive to be, the time between alerts, and quiet hours when it only counts.
+- **Picks up where it left off.** If iOS closes Earshot mid-session, the counts, timeline and low-flame timer are saved as it runs. Open it again and tap **Carry on**, or **End session** to get the summary up to when it stopped.
 - **Tells you if it stops listening.** If the app is closed or stops hearing audio, a notification says so. The lock screen shows when Earshot last checked, and summaries list any gaps (*"Not listening 2:13–2:14 AM, a phone call"*).
 - **Widgets and a Control Center button** for the home screen, lock screen and StandBy: the cooker count, how long it's been listening, or the last summary.
 - **Trends and tags.** Charts across your last 14 sessions, with tags like *late meal* or *window open*: *"Snoring averaged 42 min on nights tagged alcohol vs 18 min otherwise."*
@@ -114,7 +115,7 @@ cd earshot
 
 The Xcode project and folders are still called `WhistleCounter`, its name before it could hear more than whistles.
 
-The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`, `gaps`, `cooker`, `history`. Add `-democlips` to save made-up sound clips for the demo sounds.
+The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`, `gaps`, `cooker`, `history`, `interrupted`. Add `-democlips` to save made-up sound clips for the demo sounds.
 
 ## Tests
 
@@ -123,7 +124,7 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-There are 319 unit tests:
+There are 325 unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
 - **Whistle check:** its timing and rules on their own, and every generated clip and real cooker recording through the detector, the recognizer and the check, which must keep every real whistle.
 - **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Whistle counts go through the whistle check, as in the app; the table shows the detector's own count too. Today 35 of 45 clips pass every check, and 123 of 135 checks pass. The 12 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.

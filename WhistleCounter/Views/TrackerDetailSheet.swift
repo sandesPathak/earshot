@@ -155,7 +155,7 @@ struct WhistleTuning: View {
                         Spacer()
                         Text("\(Int(engine.level.peakHz)) Hz").foregroundStyle(.secondary).monospacedDigit()
                     }
-                    ProgressView(value: engine.whistleFill)
+                    Meter(value: engine.whistleFill, tint: Color(hex: 0xFF9500), height: 8, animated: false)
                 }
             }
             VStack(alignment: .leading) {

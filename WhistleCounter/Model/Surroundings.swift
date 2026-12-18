@@ -1,8 +1,8 @@
 import Foundation
 
 /// One thing that happened around you: a sound heard once, a few times, or for a while.
-struct Happening: Identifiable, Equatable {
-    let id = UUID()
+struct Happening: Identifiable, Equatable, Codable {
+    var id = UUID()
     let soundID: String
     let started: Date
     var lastHeard: Date
@@ -172,6 +172,13 @@ struct SurroundingsLog {
     mutating func remove(_ soundID: String) {
         entries.removeAll { $0.soundID == soundID }
         evidence[soundID] = nil
+    }
+
+    /// Puts back a session's timeline after Earshot was closed. The recognizer's evidence starts
+    /// fresh: the next sounds are new results.
+    mutating func restore(_ saved: [Happening]) {
+        clear()
+        entries = Array(saved.prefix(maxEntries))
     }
 
     mutating func clear() {

@@ -21,6 +21,8 @@ final class ListeningEngine {
     private(set) var waitingForStart = false
     /// Finished sessions, newest first.
     private(set) var summaries: [SessionSummary] = SummaryStore.load()
+    /// A session that was cut off when Earshot closed, waiting to carry on or be summed up.
+    private(set) var interrupted: SessionDraft?
     /// The summary to show when the app is open, set when a session ends.
     var presentedSummary: SessionSummary?
     private(set) var level = LevelReading()
@@ -81,6 +83,11 @@ final class ListeningEngine {
     @ObservationIgnored private var lastAlerts: [Tracker.ID: Date] = [:]
     /// Sound clips, alerts to another phone and loudness (see EventHooks).
     @ObservationIgnored private let hooks = EventHooks()
+    @ObservationIgnored private var lastDraftSave = Date.distantPast
+    /// Gaps from before Earshot was closed, and the time it was closed, for a carried-on session.
+    @ObservationIgnored private var carriedGaps: [ListeningGap] = []
+    /// Demo screens fake a session; it must never be saved as a real one.
+    @ObservationIgnored private var isDemo = false
 
     init() {
         let pipeline = AudioPipeline()
@@ -109,6 +116,9 @@ final class ListeningEngine {
         liveActivity.endAll()
         connectCooker()
         hooks.attach(to: pipeline) { [weak self] in self?.addLog($0) }
+        if let draft = SessionDraftStore.load() {
+            if draft.savedAt.timeIntervalSince(draft.startedAt) >= 3 { interrupted = draft } else { SessionDraftStore.clear() }
+        }
     }
 
     // MARK: Listening
@@ -117,8 +127,10 @@ final class ListeningEngine {
 
     /// Starts listening now, or, with a schedule, between its start and end times.
     /// Every tracker's count starts from zero.
-    func start(schedule: ListenSchedule? = nil) async {
+    func start(schedule: ListenSchedule? = nil, restoring draft: SessionDraft? = nil) async {
         errorMessage = nil
+        // Starting afresh: a cut-off session is kept as a summary, not thrown away.
+        if draft == nil, interrupted != nil { endInterrupted(present: false) }
         guard await AVAudioApplication.requestRecordPermission() else {
             errorMessage = "Microphone access is off. Turn it on in Settings › Earshot › Microphone."
             return
@@ -141,7 +153,7 @@ final class ListeningEngine {
                                                       "end": schedule.end.timeIntervalSince1970])
             liveActivity.start(waitingState(schedule))
         } else {
-            beginSession()
+            beginSession(restoring: draft)
         }
         if let schedule {
             scheduleTask = Task { [weak self] in await self?.follow(schedule) }
@@ -150,21 +162,35 @@ final class ListeningEngine {
         await Notifier.shared.requestAuthorization()
     }
 
-    private func beginSession() {
+    /// Starts a session, or with `draft` carries on one that was cut off when Earshot closed:
+    /// counts, timeline, diary and the low-flame timer pick up where they were.
+    private func beginSession(restoring draft: SessionDraft? = nil) {
         pipeline.setPaused(false)
         waitingForStart = false
-        for i in trackers.indices { trackers[i].resetSession() }
         gates = [:]
         lastAlerts = [:]
         whistleVeto.reset()
-        surroundings.clear()
-        diary = EventDiary()
+        if let draft {
+            surroundings.restore(draft.timeline)
+            diary = EventDiary(restoring: draft.events)
+            carriedGaps = draft.gaps + [draft.closedGap()].compactMap { $0 }
+            startedAt = draft.startedAt
+        } else {
+            for i in trackers.indices { trackers[i].resetSession() }
+            surroundings.clear()
+            diary = EventDiary()
+            carriedGaps = []
+            startedAt = Date()
+        }
         hooks.sessionStarted()
         rightNow = []
         isListening = true
-        startedAt = Date()
+        lastDraftSave = .distantPast
         health.begin()
         cookerSessionStarted()
+        if let draft, let start = draft.cookerTimerStart, let end = draft.cookerTimerEnd {
+            cooker.resumeTimer(startedAt: start, endsAt: end)
+        }
         addLog("Started listening")
         liveActivity.show(activityState)
         EventRecorder.shared.record("start", ["trackers": trackers.map(\.soundID)])
@@ -196,8 +222,10 @@ final class ListeningEngine {
         guard isActive else { return }
         mic.stop()
         pipeline.setPaused(false)
-        let gaps = health.end()
+        let gaps = (carriedGaps + health.end()).sorted { $0.start < $1.start }
         let summary = isListening ? makeSummary(gaps: gaps) : nil
+        carriedGaps = []
+        SessionDraftStore.clear()
         isListening = false
         waitingForStart = false
         schedule = nil
@@ -224,6 +252,42 @@ final class ListeningEngine {
                                           gaps: gaps, clipIDs: hooks.clipIDsByHappening)
         summary.events = diary.events(excluding: mutedSounds)
         return summary
+    }
+
+    // MARK: Closed mid-session
+
+    /// Saves the session in progress, at most every 10 s unless `force` (when the app leaves the
+    /// screen), so iOS closing Earshot loses at most a few seconds.
+    func saveDraft(force: Bool = false) {
+        guard isListening, !isDemo, let startedAt else { return }
+        let now = Date()
+        guard force || now.timeIntervalSince(lastDraftSave) >= 10 else { return }
+        lastDraftSave = now
+        let timer = cooker.session
+        SessionDraftStore.save(SessionDraft(startedAt: startedAt, savedAt: now,
+                                            scheduleStart: schedule?.start, scheduleEnd: schedule?.end,
+                                            timeline: timeline, events: diary.events, gaps: carriedGaps,
+                                            cookerTimerStart: timer.timerStartedAt, cookerTimerEnd: timer.timerEndsAt))
+    }
+
+    /// Carries on the session that was cut off, from where it stopped.
+    func carryOn() async {
+        guard let draft = interrupted else { return }
+        interrupted = nil
+        await start(schedule: draft.canCarryOn() ? draft.schedule : nil, restoring: draft)
+    }
+
+    /// Ends the cut-off session at the moment it stopped, and saves (and shows) its summary.
+    func endInterrupted(present: Bool = true) {
+        guard let draft = interrupted else { return }
+        interrupted = nil
+        SessionDraftStore.clear()
+        var summary = SessionSummary.make(start: draft.startedAt, end: draft.savedAt, timeline: draft.timeline,
+                                          trackers: trackers, gaps: draft.gaps)
+        summary.events = draft.events.filter { !mutedSounds.contains($0.soundID) }
+        summaries.insert(summary, at: 0)
+        SummaryStore.save(summaries)
+        if present { presentedSummary = summary }
     }
 
     /// Saves the tags the user picked for a past session ("alcohol", "window open").
@@ -380,6 +444,7 @@ final class ListeningEngine {
         let heardIDs = surroundings.feed(confidences, source: source, at: now, peakDb: hooks.recentPeakDb(at: now))
         diary.note(heardIDs, at: now)
         hooks.timelineUpdated(timeline, at: now)
+        saveDraft()
         rightNow = heardIDs.prefix(3).map { id in
             let sound = SoundCatalog.sound(id: id)
             let best = sound.labels.compactMap { label in confidences[label].map { (label, $0) } }
@@ -577,6 +642,7 @@ final class ListeningEngine {
     /// Debug builds only: fakes a session so each screen can be screenshotted without a microphone.
     func loadDemo(_ name: String) {
         let now = Date()
+        isDemo = true
         trackers = [SoundCatalog.cookerWhistleID, "doorbell", "baby", "dog"].map {
             Tracker(sound: SoundCatalog.sound(id: $0))
         }
@@ -623,7 +689,12 @@ final class ListeningEngine {
             trackers[0].times.append(now)
             ringing = trackers[0].id
         }
-        if name == "idle" { isListening = false; hearingNow = [] }
+        if name == "idle" || name == "interrupted" { isListening = false; hearingNow = [] }
+        if name == "interrupted" {
+            interrupted = SessionDraft(startedAt: now.addingTimeInterval(-52 * 60), savedAt: now.addingTimeInterval(-6 * 60),
+                                       timeline: timeline, events: [])
+            liveActivity.endAll()
+        }
         if name == "source" { trackers = [trackers[0], trackers[1]] }
         if name == "waiting" {
             let start = Calendar.current.date(bySettingHour: 22, minute: 0, second: 0, of: now)!

@@ -139,6 +139,20 @@ final class CookerController {
         return true
     }
 
+    /// Carries on a low-flame timer that was running when Earshot was closed. Its backup
+    /// notification is still scheduled, so only the in-app countdown needs restarting.
+    func resumeTimer(startedAt start: Date, endsAt end: Date) {
+        guard end > now() else { return }
+        timerTask?.cancel()
+        session.resumeTimer(startedAt: start, endsAt: end)
+        let delay = end.timeIntervalSince(now())
+        timerTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            self?.timerFinished()
+        }
+    }
+
     func cancelTimer() {
         timerTask?.cancel()
         timerTask = nil

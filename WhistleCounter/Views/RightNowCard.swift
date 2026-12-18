@@ -113,10 +113,18 @@ private struct LevelBars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(0..<5, id: \.self) { i in
-                let lit = loudness * 5 > Double(i)
-                Capsule()
-                    .fill(lit ? Theme.listening : Color.secondary.opacity(0.2))
-                    .frame(width: 4, height: 6 + CGFloat(i) * 3)
+                // Each bar lights from the bottom up, so the meter moves smoothly, not in steps.
+                let fill = min(max(loudness * 5 - Double(i), 0), 1)
+                let height = 7 + CGFloat(i) * 3
+                ZStack(alignment: .bottom) {
+                    Capsule().fill(Color.primary.opacity(0.09))
+                    Capsule()
+                        .fill(LinearGradient(colors: [Theme.listening.mix(with: .white, by: 0.25), Theme.listening],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(height: height * fill)
+                        .opacity(fill > 0 ? 1 : 0)
+                }
+                .frame(width: 5, height: height)
             }
         }
         .animation(.easeOut(duration: 0.15), value: loudness)
@@ -169,15 +177,8 @@ private struct HearingList: View {
                         .font(.subheadline.weight(strong ? .semibold : .regular))
                         .lineLimit(1)
                         .frame(width: 130, alignment: .leading)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.primary.opacity(0.07))
-                            Capsule()
-                                .fill(strong ? Theme.listening : Color.secondary.opacity(0.4))
-                                .frame(width: geo.size.width * sound.confidence)
-                        }
-                    }
-                    .frame(height: 6)
+                    Meter(value: sound.confidence, tint: strong ? Theme.listening : Color.secondary.opacity(0.5),
+                          height: 7)
                     Text("\(Int(sound.confidence * 100))%")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)

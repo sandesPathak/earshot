@@ -10,6 +10,7 @@ struct CookerRowAccessory: View {
         let cooker = engine.cooker
         let timing = cooker.session.timerEndsAt != nil
         Button { showSheet = true } label: {
+            VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
                 Label(cooker.plan.currentPreset.map { CookerForm.summaryLine($0, short: timing) } ?? "Pick a dish",
                       systemImage: "fork.knife")
@@ -24,6 +25,10 @@ struct CookerRowAccessory: View {
                     .fixedSize()
                 }
                 Image(systemName: "slider.horizontal.3").foregroundStyle(.tertiary)
+            }
+            if let start = cooker.session.timerStartedAt, let end = cooker.session.timerEndsAt {
+                CountdownMeter(start: start, end: end, tint: Color(hex: 0xFF9500), height: 5)
+            }
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(.secondary)

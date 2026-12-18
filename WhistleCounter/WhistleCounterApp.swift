@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct WhistleCounterApp: App {
     @State private var engine = ListeningEngine.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -22,6 +23,10 @@ struct WhistleCounterApp: App {
                         await engine.start(schedule: ListenSchedule(start: start, end: start.addingTimeInterval(length)))
                     }
                     #endif
+                }
+                // iOS may close Earshot while it's away from the screen: save the session first.
+                .onChange(of: scenePhase) { _, phase in
+                    if phase != .active { engine.saveDraft(force: true) }
                 }
         }
     }

@@ -20,8 +20,11 @@ private struct GlassSurface<S: InsettableShape>: ViewModifier {
     let shape: S
     let tint: Color?
     let interactive: Bool
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
+        // In Dark Mode the light rim and sheen are toned down, as Apple's own glass does.
+        let light = colorScheme == .dark ? 0.35 : 1.0
         if #available(iOS 26, *), !GlassStyle.forceLegacy {
             content.glassEffect(liquidGlass, in: shape)
         } else {
@@ -31,12 +34,12 @@ private struct GlassSurface<S: InsettableShape>: ViewModifier {
                         shape.fill(.ultraThinMaterial)
                         if let tint { shape.fill(tint.opacity(0.82)) }
                         // Light falling on the top edge, like a pane of glass.
-                        shape.fill(LinearGradient(colors: [.white.opacity(tint == nil ? 0.45 : 0.28), .white.opacity(0.02)],
+                        shape.fill(LinearGradient(colors: [.white.opacity((tint == nil ? 0.45 : 0.28) * light), .white.opacity(0.02)],
                                                   startPoint: .top, endPoint: .center))
                     }
                 }
                 .overlay {
-                    shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.25), .white.opacity(0.6)],
+                    shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.95 * light), .white.opacity(0.25 * light), .white.opacity(0.6 * light)],
                                                       startPoint: .topLeading, endPoint: .bottomTrailing),
                                        lineWidth: 1)
                 }
@@ -67,11 +70,14 @@ extension View {
 /// Soft colour behind the glass: glass needs something to blur. A fixed, calm palette of sky
 /// blue, aqua and periwinkle, so the sound colours stay on the icons where they mean something.
 /// While listening the aqua comes forward a little, a quiet sign the app is awake.
+/// The base is the system's own grouped background, so Dark Mode and any future change Apple
+/// makes to it carry through.
 struct GlassBackdrop: View {
     var listening = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
-    private static let base = Color(hex: 0xF2F5F9)
+    private static let base = Theme.background
     private static let sky = Color(hex: 0x7DB9FF)
     private static let aqua = Color(hex: 0x5FD4D0)
     private static let periwinkle = Color(hex: 0xA9B8FF)
@@ -94,7 +100,7 @@ struct GlassBackdrop: View {
 
     private func blob(_ color: Color, size: CGFloat, opacity: Double) -> some View {
         Circle()
-            .fill(color.opacity(opacity))
+            .fill(color.opacity(colorScheme == .dark ? opacity * 0.55 : opacity))
             .frame(width: size, height: size)
             .blur(radius: size * 0.22)
     }

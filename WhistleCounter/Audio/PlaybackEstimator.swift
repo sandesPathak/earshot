@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where a sound seems to be coming from.
-enum SoundSource: String, Equatable {
+enum SoundSource: String, Equatable, Codable {
     case unknown
     /// Bass is missing: almost certainly a phone or laptop speaker.
     case smallSpeaker

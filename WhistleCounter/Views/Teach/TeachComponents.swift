@@ -40,9 +40,9 @@ struct RecordControl: View {
                         .buttonStyle(.bordered)
                 }
                 .font(.headline)
-                ProgressView(timerInterval: recorder.startedAt...recorder.startedAt.addingTimeInterval(recorder.maxSeconds),
-                             countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                    .tint(Theme.alarm)
+                CountdownMeter(start: recorder.startedAt,
+                               end: recorder.startedAt.addingTimeInterval(recorder.maxSeconds),
+                               tint: Theme.alarm, height: 8, empties: false)
             }
             .padding(.vertical, 4)
         } else {

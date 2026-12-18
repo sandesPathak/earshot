@@ -27,6 +27,14 @@ struct EventDiary {
     /// Index of each sound's latest event, so extending one is O(1).
     private var latest: [String: Int] = [:]
 
+    init() {}
+
+    /// Carries on from a session's saved events, after Earshot was closed.
+    init(restoring saved: [SessionEvent]) {
+        events = Array(saved.prefix(Self.maxEvents))
+        for (index, event) in events.enumerated() { latest[event.soundID] = index }
+    }
+
     /// Records the sounds heard in one result.
     mutating func note(_ soundIDs: [String], at time: Date) {
         for soundID in soundIDs { note(soundID, at: time) }

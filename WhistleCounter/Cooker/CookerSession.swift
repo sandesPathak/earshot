@@ -32,6 +32,12 @@ struct CookerSession: Equatable {
         return end
     }
 
+    /// Puts back a timer that was running when Earshot was closed.
+    mutating func resumeTimer(startedAt start: Date, endsAt end: Date) {
+        timerStartedAt = start
+        timerEndsAt = end
+    }
+
     mutating func cancelTimer() {
         timerStartedAt = nil
         timerEndsAt = nil

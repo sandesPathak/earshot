@@ -18,6 +18,10 @@ struct HomeView: View {
                         .foregroundStyle(Theme.alarm)
                 }
                 VStack(spacing: 12) {
+                    if let draft = engine.interrupted, !engine.isActive {
+                        InterruptedCard(engine: engine, draft: draft)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     RightNowCard(engine: engine)
                     if let suggestion = engine.suggestion {
                         SuggestionCard(sound: suggestion,
@@ -33,6 +37,7 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
             .animation(.snappy, value: engine.suggestion)
+            .animation(.snappy, value: engine.interrupted)
         }
         .background(GlassBackdrop(listening: engine.isListening))
         .navigationTitle("Earshot")
