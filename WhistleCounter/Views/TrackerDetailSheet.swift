@@ -58,6 +58,8 @@ struct TrackerDetailSheet: View {
                 Text(modeExplanation(tracker))
             }
 
+            AlertRulesSection(engine: engine, trackerID: trackerID)
+
             if sound.usesWhistleDetector {
                 WhistleTuning(engine: engine)
             }

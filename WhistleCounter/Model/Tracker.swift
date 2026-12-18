@@ -23,6 +23,8 @@ struct Tracker: Identifiable, Codable, Hashable {
     var times: [Date] = []
     /// Set once its alarm has rung, so it doesn't ring again this session.
     var alarmDone = false
+    /// Saved alert rules; nil (as in data saved before rules existed) means the standard ones. Use `rules`.
+    var alertRules: AlertRules?
 
     var sound: CatalogSound { SoundCatalog.sound(id: soundID) }
     var count: Int { times.count }

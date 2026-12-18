@@ -9,12 +9,16 @@ struct EventGate {
     var releaseSeconds = 1.5
     /// Never count two events closer together than this.
     var minIntervalSeconds = 4.0
+    /// The sound must keep going this long before it counts; 0 counts it as it starts.
+    var minSeconds: TimeInterval = 0
 
     private var active = false
     private var quietSince: Date?
     private var lastEvent: Date?
+    /// Whether the sound going on now has already been counted.
+    private var counted = false
 
-    /// Returns true when a new event starts.
+    /// Returns true when an event counts: as it starts, or once it has lasted `minSeconds`.
     mutating func feed(_ confidence: Double, at now: Date) -> Bool {
         if active {
             if confidence < offThreshold {
@@ -24,14 +28,19 @@ struct EventGate {
             } else {
                 quietSince = nil
             }
-            return false
+            // Only counts while the sound is actually present, not during a short dip.
+            guard active, !counted, quietSince == nil, let start = lastEvent,
+                  now.timeIntervalSince(start) >= minSeconds else { return false }
+            counted = true
+            return true
         }
         guard confidence >= onThreshold else { return false }
         if let last = lastEvent, now.timeIntervalSince(last) < minIntervalSeconds { return false }
         active = true
         quietSince = nil
         lastEvent = now
-        return true
+        counted = minSeconds <= 0
+        return counted
     }
 }
 

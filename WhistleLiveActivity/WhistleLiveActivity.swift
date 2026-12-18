@@ -23,6 +23,8 @@ struct EarshotLiveActivity: Widget {
                     SummaryCard(summary: summary)
                 } else if let start = context.state.waitingUntil {
                     WaitingCard(start: start, end: context.state.endsAt)
+                } else if context.isStale {
+                    StaleCard(state: context.state)
                 } else {
                     LockScreen(state: context.state)
                 }
@@ -48,8 +50,8 @@ struct EarshotLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(islandTitle(state)).font(.headline)
-                        Text(islandDetail(state))
+                        Text(context.isStale ? "Not updating" : islandTitle(state)).font(.headline)
+                        Text(context.isStale ? "Open Earshot. It may have stopped listening." : islandDetail(state))
                             .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,6 +148,7 @@ private struct LockScreen: View {
             HStack(spacing: 6) {
                 Circle().fill(Color(hex: 0x34C759)).frame(width: 7, height: 7)
                 Text("Earshot").font(.caption.weight(.semibold))
+                HeartbeatLabel(state: state)
                 Spacer()
                 if let end = state.endsAt {
                     Text("Until \(end.formatted(date: .omitted, time: .shortened))")

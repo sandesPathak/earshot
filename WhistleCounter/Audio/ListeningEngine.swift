@@ -70,6 +70,9 @@ final class ListeningEngine {
     @ObservationIgnored private var lastLevelRecord = Date.distantPast
     @ObservationIgnored private var stopObserver: NSObjectProtocol?
     @ObservationIgnored private var scheduleTask: Task<Void, Never>?
+    @ObservationIgnored private let health = ListeningHealth()
+    /// When each tracker last rang or notified, for its cooldown.
+    @ObservationIgnored private var lastAlerts: [Tracker.ID: Date] = [:]
 
     init() {
         let pipeline = AudioPipeline()
@@ -78,8 +81,11 @@ final class ListeningEngine {
         pipeline.onWhistle = { [weak self] in self?.handleWhistle() }
         pipeline.onLevel = { [weak self] in self?.handleLevel($0) }
         pipeline.onSounds = { [weak self] in self?.handleSounds($0) }
-        mic.onResumed = { [weak self] in self?.addLog("Resumed after \($0)") }
+        mic.onResumed = { [weak self] in self?.addLog("Resumed after \($0)"); self?.health.micRestarted() }
+        pipeline.onClassifierRestart = { [weak self] in self?.health.recognizerRestarted() }
+        health.restartMic = { [weak self] in self?.mic.restart(reason: $0) }
         mic.onFailedToResume = { [weak self] reason in
+            self?.health.failed()
             self?.isListening = false
             self?.errorMessage = "Listening stopped after \(reason). Tap Start listening to carry on."
             Notifier.shared.post(title: "Earshot stopped listening", body: "Open Earshot to start again.", urgent: true)
@@ -137,10 +143,12 @@ final class ListeningEngine {
         waitingForStart = false
         for i in trackers.indices { trackers[i].resetSession() }
         gates = [:]
+        lastAlerts = [:]
         surroundings.clear()
         rightNow = []
         isListening = true
         startedAt = Date()
+        health.begin()
         addLog("Started listening")
         liveActivity.show(activityState)
         EventRecorder.shared.record("start", ["trackers": trackers.map(\.soundID)])
@@ -169,7 +177,8 @@ final class ListeningEngine {
         guard isActive else { return }
         mic.stop()
         pipeline.setPaused(false)
-        let summary = isListening ? makeSummary() : nil
+        let gaps = health.end()
+        let summary = isListening ? makeSummary(gaps: gaps) : nil
         isListening = false
         waitingForStart = false
         schedule = nil
@@ -190,9 +199,9 @@ final class ListeningEngine {
         }
     }
 
-    private func makeSummary() -> SessionSummary? {
+    private func makeSummary(gaps: [ListeningGap]) -> SessionSummary? {
         guard let startedAt, Date().timeIntervalSince(startedAt) >= 3 else { return nil }
-        return SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers)
+        return SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers, gaps: gaps)
     }
 
     func deleteSummary(_ id: SessionSummary.ID) {
@@ -288,6 +297,7 @@ final class ListeningEngine {
     }
 
     private func handleSounds(_ confidences: [String: Double]) {
+        health.soundsArrived()
         hearingNow = confidences.filter { $0.value >= 0.15 && $0.key != "silence" }
             .sorted { $0.value > $1.value }.prefix(6)
             .map { HeardSound(label: $0.key, confidence: $0.value) }
@@ -315,6 +325,7 @@ final class ListeningEngine {
             // Same rule as the timeline: over music, only clear results count.
             if musicPlaying, !labels.contains(where: Self.musicAndVoiceLabels.contains), best < 0.8 { best = 0 }
             var gate = gates[trackers[i].id] ?? EventGate()
+            gate.apply(trackers[i].rules)
             let fired = gate.feed(best, at: now)
             gates[trackers[i].id] = gate
             if fired { record(event: i) }
@@ -336,8 +347,15 @@ final class ListeningEngine {
         addLog("\(sound.name): \(tracker.countLine)")
         EventRecorder.shared.record("event", ["sound": sound.id, "count": tracker.count])
 
-        switch tracker.mode {
-        case let .alarmAt(target) where tracker.count >= target && !tracker.alarmDone && ringing == nil:
+        let decision = AlertDecision.decide(for: tracker, at: Date(), lastAlert: lastAlerts[tracker.id],
+                                            alarmBusy: ringing != nil)
+        if decision.alerted { lastAlerts[tracker.id] = Date() }
+        switch (decision, tracker.mode) {
+        case (.alarmSilenced, _):
+            trackers[i].alarmDone = true
+        case (.countOnly, _):
+            break
+        case (.ringAlarm, _):
             ringing = tracker.id
             alarm.start()
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
@@ -345,13 +363,13 @@ final class ListeningEngine {
             Notifier.shared.post(title: "\(sound.name): \(tracker.countLine)",
                                  body: sound.usesWhistleDetector ? "Turn off the stove." : "Tap to stop the alarm.",
                                  urgent: true)
-        case .alarmAt:
+        case (.notify, .alarmAt):
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             Notifier.shared.post(title: sound.name, body: tracker.countLine, urgent: false)
-        case .everyTime:
+        case (.notify, .everyTime):
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             Notifier.shared.post(title: "Heard: \(sound.name.lowercased())", body: tracker.countLine, urgent: true)
-        case .silent:
+        case (.notify, .silent):
             break
         }
     }
@@ -367,6 +385,7 @@ final class ListeningEngine {
 
     private func handleLevel(_ reading: LevelReading) {
         level = reading
+        health.audioArrived()
         guard Date().timeIntervalSince(lastLevelRecord) >= 0.5 else { return }
         lastLevelRecord = Date()
         var fields: [String: Any] = ["aboveFloorDb": Int(reading.bandDb - reading.floorDb),
@@ -400,7 +419,7 @@ final class ListeningEngine {
         }
         return .init(startedAt: startedAt ?? Date(), now: Array(now), recent: Array(recent),
                      items: Array(trackers.prefix(4).map(item)), alarm: tracker(ringing).map(item),
-                     endsAt: schedule?.end)
+                     endsAt: schedule?.end, checkedAt: health.checkedAt ?? Date())
     }
 
     private func waitingState(_ schedule: ListenSchedule) -> ListenActivityAttributes.ContentState {
@@ -515,13 +534,14 @@ final class ListeningEngine {
             for i in trackers.indices { trackers[i].resetSession() }
             liveActivity.start(waitingState(schedule!))
         }
-        if name == "summary" || name == "ended" {
+        if name == "summary" || name == "ended" || name == "gaps" {
             let summary = SessionSummary.make(start: now.addingTimeInterval(-8 * 3600 + 120), end: now,
-                                              timeline: Self.demoNight(now), trackers: [trackers[0], trackers[3]])
+                                              timeline: Self.demoNight(now), trackers: [trackers[0], trackers[3]],
+                                              gaps: name == "gaps" ? ListeningGap.demo(end: now) : [])
             summaries = [summary] + summaries.filter { $0.headline != summary.headline }
             isListening = false
             rightNow = []
-            if name == "summary" { presentedSummary = summary }
+            if name == "summary" || name == "gaps" { presentedSummary = summary }
             liveActivity.end(showing: summaryState(summary))
         }
     }

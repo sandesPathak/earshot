@@ -52,6 +52,8 @@ struct ListenActivityAttributes: ActivityAttributes {
         var endsAt: Date? = nil
         /// Set on the final card, after listening stops.
         var summary: Wrap? = nil
+        /// When listening was last confirmed working: the lock screen's "Checked 12:03".
+        var checkedAt: Date? = nil
     }
 
     /// What a finished session heard, left on the lock screen.

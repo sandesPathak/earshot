@@ -65,7 +65,7 @@ final class MicCapture {
         engine.stop()
     }
 
-    private func restart(reason: String) {
+    func restart(reason: String) {
         guard running else { return }
         stopEngine()
         do {

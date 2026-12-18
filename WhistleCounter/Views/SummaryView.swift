@@ -46,6 +46,8 @@ struct SummaryView: View {
                     }
                 }
 
+                SummaryGapsSection(gaps: summary.gaps ?? [])
+
                 VStack(alignment: .leading, spacing: 10) {
                     SectionHeader("What was heard")
                     Card(padding: 0) {

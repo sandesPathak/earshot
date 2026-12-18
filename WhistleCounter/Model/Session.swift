@@ -69,6 +69,8 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     let counters: [Counter]
     /// Sounds from the catalog (doorbell, baby, smoke...) with the time each happened.
     let moments: [Moment]
+    /// Times listening wasn't working. Nil in summaries saved before gaps were recorded.
+    var gaps: [ListeningGap]? = nil
 
     struct Moment: Codable, Equatable, Identifiable {
         var id = UUID()
@@ -87,7 +89,9 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     }
 
     /// One or two sentences for the notification: "Snoring 1 h 12 min, dog barking 4 times, ..."
-    var headline: String {
+    var headline: String { [heardHeadline, gapsHeadline].compactMap { $0 }.joined(separator: " ") }
+
+    private var heardHeadline: String {
         guard !items.isEmpty else { return "Nothing notable was heard." }
         let parts = items.prefix(4).map { item -> String in
             let amount = item.seconds >= 60 ? Self.duration(item.seconds)
@@ -106,6 +110,7 @@ struct SessionSummary: Codable, Identifiable, Equatable {
             lines.append("")
             lines += counters.map { "• \($0.name): \($0.line)" }
         }
+        if let gaps, !gaps.isEmpty { lines += [""] + gaps.map { "• \($0.line())" } }
         return lines.joined(separator: "\n")
     }
 
@@ -117,7 +122,8 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     }
 
     /// Builds the summary from the session's timeline and counters.
-    static func make(start: Date, end: Date, timeline: [Happening], trackers: [Tracker]) -> SessionSummary {
+    static func make(start: Date, end: Date, timeline: [Happening], trackers: [Tracker],
+                     gaps: [ListeningGap] = []) -> SessionSummary {
         var byID: [String: Item] = [:]
         for h in timeline {
             var item = byID[h.soundID] ?? Item(soundID: h.soundID, occurrences: 0, seconds: 0, first: h.started, last: h.lastHeard)
@@ -139,7 +145,8 @@ struct SessionSummary: Codable, Identifiable, Equatable {
             Counter(soundID: $0.soundID, name: $0.sound.name, count: $0.count, target: $0.mode.target,
                     unit: $0.sound.units($0.mode.target ?? $0.count))
         }
-        return SessionSummary(start: start, end: end, items: items, counters: counters, moments: Array(moments))
+        return SessionSummary(start: start, end: end, items: items, counters: counters, moments: Array(moments),
+                              gaps: gaps)
     }
 }
 

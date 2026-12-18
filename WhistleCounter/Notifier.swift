@@ -3,7 +3,7 @@ import UserNotifications
 /// Local notifications, so counts and alarms reach you while the phone is locked.
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Notifier()
-    private static let urgentKey = "urgent"
+    static let urgentKey = "urgent"
 
     func requestAuthorization() async {
         let center = UNUserNotificationCenter.current()

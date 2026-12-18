@@ -28,6 +28,8 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
     var onLevel: (@MainActor (LevelReading) -> Void)?
     /// Every label's confidence for the latest classifier window (about twice a second).
     var onSounds: (@MainActor ([String: Double]) -> Void)?
+    /// The classifier failed and is being rebuilt, so sounds aren't recognised for a moment.
+    var onClassifierRestart: (@MainActor () -> Void)?
 
     private let queue = DispatchQueue(label: "whistlecounter.audio", qos: .userInitiated)
     private let spectrum = SpectrumAnalyzer(fftSize: 2048)
@@ -159,6 +161,7 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
 
     func request(_ request: SNRequest, didFailWithError error: Error) {
         EventRecorder.shared.record("classifierError", ["message": error.localizedDescription])
+        publish { $0.onClassifierRestart?() }
         queue.async { self.restartClassifier() }
     }
 

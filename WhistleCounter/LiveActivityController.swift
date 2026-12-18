@@ -10,7 +10,7 @@ final class LiveActivityController {
         endAll()
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         activity = try? Activity.request(attributes: ListenActivityAttributes(),
-                                         content: ActivityContent(state: state, staleDate: nil))
+                                         content: ActivityContent(state: state, staleDate: state.staleDate()))
     }
 
     /// Updates the card already showing, or puts one up. iOS only lets an app put up a new
@@ -30,7 +30,7 @@ final class LiveActivityController {
     /// `alert` lights up the screen and plays a sound, used when an alarm goes off.
     func update(_ state: ListenActivityAttributes.ContentState, alert: String? = nil) {
         guard let activity else { return }
-        let content = ActivityContent(state: state, staleDate: nil)
+        let content = ActivityContent(state: state, staleDate: state.staleDate())
         let config = alert.map {
             AlertConfiguration(title: "Earshot", body: LocalizedStringResource(stringLiteral: $0), sound: .default)
         }
