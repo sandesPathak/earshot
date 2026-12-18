@@ -73,6 +73,8 @@ The steady-pitch rule is what stops a smoke alarm's warble or a voice from count
 - **Stricter while music or voices play:** every other sound needs to be at least 80% sure. The recognizer often mistakes music and TV for animals or doors.
 - **Uncommon labels need 70%** instead of 60%.
 - **Related labels are grouped:** `engine_idling` and `engine` both become *Car engine*, and `dog_bark` and `dog` become *Dog barking*.
+- **Known mix-ups are dropped:** while a baby is crying, and for 6 s after, a *cat* isn't listed (the recognizer hears the cry as both). The same goes for a *truck* after microwave beeps.
+- **Vehicle labels add up:** an idling car often comes back as a little bus, a little traffic and a little engine. When none passes alone but together they reach 100%, Earshot lists *Car engine* (or *Traffic passing* without an engine label).
 
 **Speaker estimate** (`PlaybackEstimator.swift`). Phone and laptop speakers can't play much bass. Earshot compares the 60–250 Hz band with the 250–4000 Hz band while music or voices are playing, and labels the result *"from a phone or small speaker"* when the bass is missing. It's a rough guess, and the app says so.
 
@@ -107,7 +109,7 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
 There are TESTCOUNT unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
 - **Whistle check:** its timing and rules on their own, and every generated clip and real cooker recording through the detector, the recognizer and the check, which must keep every real whistle.
-- **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Whistle counts go through the whistle check, as in the app; the table shows the detector's own count too. Today 33 of 45 clips pass every check, and 121 of 135 checks pass. The 14 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
+- **Real recordings:** 45 openly licensed clips in `TestSounds/real/` (cooker whistles, kettles, doorbells, babies, dogs, cats, engines, doors, smoke alarms, microwaves, and background noise like taps, talking and TV) go through the whistle detector and the full recognizer path. The test prints what Earshot would list for each clip. Whistle counts go through the whistle check, as in the app; the table shows the detector's own count too. Today 35 of 45 clips pass every check, and 123 of 135 checks pass. The 12 failing checks are marked as known hard in `TestSounds/real/manifest.json`, with the reason for each. Sources and licences are in `TestSounds/real/ATTRIBUTION.md`.
 - **Recognizer:** streamed real audio to check it keeps producing results and recognises a phone ringing.
 - **Logic:** the evidence rules, scheduling, summaries and tracker counting.
 - **Sound list:** every listed sound uses a name Apple's recognizer knows, and every icon exists.

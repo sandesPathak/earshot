@@ -85,6 +85,10 @@ struct SurroundingsLog {
     var maxEntries = 2000
     /// Sounds the user marked as wrong. They're never listed.
     var muted: Set<String> = []
+    /// Vehicle labels that together reach this are listed even when none passes alone (see
+    /// VehicleSum). Real idling cars reach 1.0–2.0; a cooker's screech 0.63, background 0.5.
+    var vehicleSumConfidence = 1.0
+    private var confusions = LabelConfusions()
 
     private(set) var entries: [Happening] = []   // newest first
     /// Per sound, whether it passed in each of the last three results.
@@ -113,6 +117,12 @@ struct SurroundingsLog {
             guard confidence >= needed else { continue }
             passed[sound.id, default: [:]][label] = confidence
         }
+        if !musicPlaying,
+           let vehicle = VehicleSum.sound(in: confidences, passed: Set(passed.keys), threshold: vehicleSumConfidence),
+           !muted.contains(vehicle.soundID) {
+            passed[vehicle.soundID] = vehicle.labels
+        }
+        confusions.filter(&passed, at: now)
         for id in Set(evidence.keys).union(passed.keys) {
             let recent = ((evidence[id] ?? []) + [passed[id] != nil]).suffix(3)
             evidence[id] = recent.contains(true) ? Array(recent) : nil
@@ -168,5 +178,6 @@ struct SurroundingsLog {
         entries = []
         evidence = [:]
         lastResult = nil
+        confusions.reset()
     }
 }

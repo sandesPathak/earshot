@@ -74,6 +74,7 @@
 		82240B79C234473342249698 /* AlertExtrasSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A677051C545A25ADBB48170 /* AlertExtrasSections.swift */; };
 		83D1B94633FCC73D6F5F8FBB /* SoundLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87EC6EA9EFCCCAB86CD8DD7F /* SoundLibraryTests.swift */; };
 		83EA098CE6351FA4674B911A /* TeachTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1688476EDAD22EB725999042 /* TeachTap.swift */; };
+		851BE9E5AE3824E641D36E45 /* RecognizerFixesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 601581AB2B48C8D584A60A6F /* RecognizerFixesTests.swift */; };
 		882E167275E466DC28B4A78F /* ClipTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3AF173B8158FE55B424BF4 /* ClipTap.swift */; };
 		8A111571C130FA50DC61AB03 /* RemoteAlertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8E94942D681C8D0C3D6AA2 /* RemoteAlertTests.swift */; };
 		8B339C576FF2E9297BA0D824 /* RemoteAlerter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D49883BD0B00FEFC7CB953 /* RemoteAlerter.swift */; };
@@ -131,6 +132,7 @@
 		D8F10265F79F4469B05D90F1 /* TaughtSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BF3A1EEC458064F9EA448A /* TaughtSound.swift */; };
 		D947D3C69741A3C46A402A0F /* SystemAlarm.swift in Sources */ = {isa = PBXBuildFile; fileRef = A385A4DABC315F00D44ADEA3 /* SystemAlarm.swift */; };
 		DC94747A752B8B4709BB66DB /* TaughtSoundViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010D4C6A5FF65F68DA96008F /* TaughtSoundViews.swift */; };
+		DCB936C13B8B68D0579494AD /* RecognizerFixes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307700C0C7B733854DF69B3D /* RecognizerFixes.swift */; };
 		DF31E5D0294EB3064DC678F2 /* VoiceCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957993A2BE93B1F0E1597BC0 /* VoiceCommands.swift */; };
 		DF8F1601220C6A29CCB68953 /* TaughtSoundStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4107EA846EE148B1F4A43DBA /* TaughtSoundStoreTests.swift */; };
 		DFA22CEEEFFEB973D2486E54 /* Surroundings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF86C27801197678AF5C20E3 /* Surroundings.swift */; };
@@ -222,6 +224,7 @@
 		28F9AC76DDBAF8ABF5A7B4F6 /* OldDataDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OldDataDecodingTests.swift; sourceTree = "<group>"; };
 		29D8032AB6B465245986F554 /* StreamingClassifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingClassifierTests.swift; sourceTree = "<group>"; };
 		2D3858C475FBD734718BE193 /* ClipLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipLibrary.swift; sourceTree = "<group>"; };
+		307700C0C7B733854DF69B3D /* RecognizerFixes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizerFixes.swift; sourceTree = "<group>"; };
 		34A5829A5C8CE7B15CAD1C34 /* EventHooksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventHooksTests.swift; sourceTree = "<group>"; };
 		35D16E50C9D7507B9183A3AB /* WhistleCounterTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WhistleCounterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		36955F001D24E31884A7B3B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -244,6 +247,7 @@
 		5E6773454FC209E3728A2E70 /* CookerActivityViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookerActivityViews.swift; sourceTree = "<group>"; };
 		5F34A6DD727DF2D976EDB175 /* WidgetSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotTests.swift; sourceTree = "<group>"; };
 		5FF3DDBF459FBDA9879CF523 /* WhistleVeto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhistleVeto.swift; sourceTree = "<group>"; };
+		601581AB2B48C8D584A60A6F /* RecognizerFixesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizerFixesTests.swift; sourceTree = "<group>"; };
 		607B8CAD414B140124F2B312 /* SoundCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundCatalog.swift; sourceTree = "<group>"; };
 		6352D91AA3601FD0803199D2 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		63D49883BD0B00FEFC7CB953 /* RemoteAlerter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAlerter.swift; sourceTree = "<group>"; };
@@ -350,6 +354,7 @@
 				E5432FCE145DF8247E62CE04 /* AlertRulesText.swift */,
 				6CD2793E9E8D825D20B8BDB5 /* EventGate.swift */,
 				8C5FDD03F996B0BD2B2E18FE /* Loudness.swift */,
+				307700C0C7B733854DF69B3D /* RecognizerFixes.swift */,
 				C40C6876F056BADF4E2B83F5 /* Session.swift */,
 				607B8CAD414B140124F2B312 /* SoundCatalog.swift */,
 				BF86C27801197678AF5C20E3 /* Surroundings.swift */,
@@ -503,6 +508,7 @@
 				E9A10755BE9BE582BAC98A04 /* RealRecordingFixesTests.swift */,
 				AAE9C1E8DC9AFB44FAB8C5EC /* RealRecordingSupport.swift */,
 				C1AA50816DF3A2C1E388E6C4 /* RealRecordingTests.swift */,
+				601581AB2B48C8D584A60A6F /* RecognizerFixesTests.swift */,
 				BB8E94942D681C8D0C3D6AA2 /* RemoteAlertTests.swift */,
 				F16C28456BAA1CB2E413690C /* SavedDataTests.swift */,
 				03234948E4206AE9652C1077 /* SessionTests.swift */,
@@ -777,6 +783,7 @@
 				47F689699240DDE8411A1786 /* RealRecordingFixesTests.swift in Sources */,
 				A3EB5FDE2C3003BF1B0C82EB /* RealRecordingSupport.swift in Sources */,
 				AB2CD25465E73420659B1C84 /* RealRecordingTests.swift in Sources */,
+				851BE9E5AE3824E641D36E45 /* RecognizerFixesTests.swift in Sources */,
 				8A111571C130FA50DC61AB03 /* RemoteAlertTests.swift in Sources */,
 				D1C965A6D7D1C06601E0C7C5 /* SavedDataTests.swift in Sources */,
 				63EA359592EB2937ABA94BAA /* SessionTests.swift in Sources */,
@@ -859,6 +866,7 @@
 				3027685B4A8E9C1D1BC28C8B /* MicCapture.swift in Sources */,
 				D3FB7DEF913437D836273203 /* Notifier.swift in Sources */,
 				A7D7B6DE9E04690FF652981A /* PlaybackEstimator.swift in Sources */,
+				DCB936C13B8B68D0579494AD /* RecognizerFixes.swift in Sources */,
 				666C8261B573AED4F8FE89E7 /* RemoteAlertRequest.swift in Sources */,
 				8B339C576FF2E9297BA0D824 /* RemoteAlerter.swift in Sources */,
 				F05F07099D724218BD1043C2 /* RemoteAlertsView.swift in Sources */,

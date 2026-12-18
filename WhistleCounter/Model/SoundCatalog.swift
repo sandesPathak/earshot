@@ -165,8 +165,11 @@ enum SoundCatalog {
     }
 
     /// Broad labels the recognizer reports alongside a more specific one: "door" fires with
-    /// nearly every doorbell ring and knock, which added a wrong "Door" row to each ring.
-    private static let specificLabels: [String: [String]] = ["door": ["door_bell", "knock"]]
+    /// nearly every doorbell ring and knock, which added a wrong "Door" row to each ring, and
+    /// "bell" with chime doorbells (heard as tuning_fork), which added a "Bell" row.
+    private static let specificLabels: [String: [String]] = [
+        "door": ["door_bell", "knock"], "bell": ["door_bell", "tuning_fork"],
+    ]
 
     /// Like `sound(forLabel:)`, but a broad label goes to the specific sound heard with it in the
     /// same result, when the recognizer is at least 50% sure of that one.

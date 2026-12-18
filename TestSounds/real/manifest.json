@@ -363,10 +363,7 @@
       "smoke",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "forbid": "The recognizer is surer of cat_meow (93%) than baby_crying (81%)."
-    }
+    ]
   },
   {
     "file": "dog_barking_fs832435.wav",
@@ -515,10 +512,7 @@
       "smoke",
       "doorbell",
       "glass"
-    ],
-    "knownHard": {
-      "expect": "The recognizer splits it between bus, traffic noise and engine, all under 50%."
-    }
+    ]
   },
   {
     "file": "car_engine_idling_fs616598.wav",
