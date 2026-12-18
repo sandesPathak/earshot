@@ -58,7 +58,7 @@ final class ListeningEngine {
 
     let knownLabels = AudioPipeline.knownSoundLabels()
 
-    @ObservationIgnored private let pipeline: AudioPipeline
+    @ObservationIgnored let pipeline: AudioPipeline
     @ObservationIgnored private let mic: MicCapture
     @ObservationIgnored private let alarm = AlarmPlayer()
     @ObservationIgnored private let liveActivity = LiveActivityController()
@@ -78,6 +78,8 @@ final class ListeningEngine {
         pipeline.onWhistle = { [weak self] in self?.handleWhistle() }
         pipeline.onLevel = { [weak self] in self?.handleLevel($0) }
         pipeline.onSounds = { [weak self] in self?.handleSounds($0) }
+        pipeline.onTaughtSound = { [weak self] in self?.handleTaughtSound($0) }
+        pipeline.teachTap.update(models: TaughtSoundStore.shared.models())
         mic.onResumed = { [weak self] in self?.addLog("Resumed after \($0)") }
         mic.onFailedToResume = { [weak self] reason in
             self?.isListening = false
@@ -287,6 +289,15 @@ final class ListeningEngine {
         }
     }
 
+    /// A sound the user taught Earshot: logged and counted like a catalog sound.
+    private func handleTaughtSound(_ soundID: String) {
+        EventRecorder.shared.record("taughtSound", ["sound": soundID])
+        guard isListening, !mutedSounds.contains(soundID) else { return }
+        surroundings.note(soundID, at: Date())
+        syncLiveActivity()
+        if let i = trackers.firstIndex(where: { $0.soundID == soundID }) { record(event: i) }
+    }
+
     private func handleSounds(_ confidences: [String: Double]) {
         hearingNow = confidences.filter { $0.value >= 0.15 && $0.key != "silence" }
             .sorted { $0.value > $1.value }.prefix(6)
@@ -451,6 +462,7 @@ final class ListeningEngine {
         var settings = DetectorSettings()
         settings.sensitivityDb = Float(sensitivityDb)
         settings.minWhistleSeconds = minWhistleSeconds
+        CookerCalibrationStore.load()?.apply(to: &settings)
         pipeline.update(settings: settings)
     }
 

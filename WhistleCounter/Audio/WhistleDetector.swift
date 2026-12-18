@@ -1,6 +1,8 @@
 import Foundation
 
 struct DetectorSettings: Equatable {
+    /// Where to look for the whistle; "Learn my cooker" can narrow it around this cooker's pitch.
+    var band: ClosedRange<Double> = AudioPipeline.whistleBand
     /// How far above the room's background level the band must rise to count as "loud".
     var sensitivityDb: Float = 15
     /// A sound must stay loud this long before it counts as a whistle. Real cooker whistles

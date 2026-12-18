@@ -131,6 +131,7 @@ enum SoundCatalog {
     /// Any classifier label can be tracked, not only the featured ones.
     static func sound(id: String) -> CatalogSound {
         if let sound = byID[id] { return sound }
+        if id.hasPrefix(TaughtSound.idPrefix) { return TaughtSoundStore.shared.catalogSound(id: id) }
         let label = id.replacingOccurrences(of: "label:", with: "")
         let plain = label.replacingOccurrences(of: "_", with: " ")
         let name = friendly[label]?.name ?? plain.prefix(1).uppercased() + plain.dropFirst()
