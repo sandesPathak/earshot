@@ -20,6 +20,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Rings the cooker alarm and the low-flame timer even when the phone is on silent or in a Focus.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere.</string>
 	<key>NSSupportsLiveActivities</key>

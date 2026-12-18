@@ -21,6 +21,7 @@ struct WatchingSection: View {
                                        liveFill: tracker.sound.usesWhistleDetector ? engine.whistleFill : 0)
                         }
                         .buttonStyle(.plain)
+                        if tracker.sound.usesWhistleDetector, tracker.mode.target != nil { CookerRowAccessory(engine: engine) }
                     }
                     if engine.trackers.isEmpty {
                         Text("Add a sound, like the cooker whistle or the doorbell, to count it and get alerts.")

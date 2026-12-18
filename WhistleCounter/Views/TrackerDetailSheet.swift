@@ -58,6 +58,8 @@ struct TrackerDetailSheet: View {
                 Text(modeExplanation(tracker))
             }
 
+            if sound.usesWhistleDetector, tracker.mode.target != nil { CookerLinkSection(engine: engine) }
+
             AlertRulesSection(engine: engine, trackerID: trackerID)
 
             if sound.usesWhistleDetector {

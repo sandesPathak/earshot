@@ -17,7 +17,7 @@ struct EarshotLiveActivity: Widget {
         ActivityConfiguration(for: ListenActivityAttributes.self) { context in
             Group {
                 if let alarm = context.state.alarm {
-                    AlarmBanner(alarm: alarm)
+                    AlarmBanner(alarm: alarm, cooker: context.state.cooker)
                         .activityBackgroundTint(Color(hex: alarm.tint))
                 } else if let summary = context.state.summary {
                     SummaryCard(summary: summary)
@@ -58,10 +58,15 @@ struct EarshotLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if state.alarm != nil {
-                        Button(intent: StopAlarmIntent()) {
-                            Text("Stop alarm").font(.headline).frame(maxWidth: .infinity)
+                        HStack {
+                            Button(intent: StopAlarmIntent()) {
+                                Text("Stop alarm").font(.headline).frame(maxWidth: .infinity)
+                            }
+                            .tint(.red)
+                            if let minutes = state.cooker?.timerMinutes, minutes > 0 { CookerTimerButton(minutes: minutes) }
                         }
-                        .tint(.red)
+                    } else if let cooker = state.cooker, state.summary == nil {
+                        CookerStrip(info: cooker)
                     } else if state.summary == nil, state.waitingUntil == nil {
                         VStack(alignment: .leading, spacing: 6) {
                             if state.now.count > 1 { AlsoLine(others: Array(state.now.dropFirst())) }
@@ -73,6 +78,10 @@ struct EarshotLiveActivity: Widget {
                 Image(systemName: leadSymbol(state))
                     .foregroundStyle(Color(hex: state.alarm?.tint ?? lead?.tint ?? 0x34C759))
             } compactTrailing: {
+                if state.alarm == nil, let start = state.cooker?.timerStartedAt, let end = state.cooker?.timerEndsAt {
+                    CookerCountdown(start: start, end: end)
+                        .font(.caption.weight(.semibold)).foregroundStyle(.orange).frame(maxWidth: 52)
+                } else {
                 HStack(spacing: 3) {
                     Text(compactText(state)).lineLimit(1)
                     if state.alarm == nil, state.summary == nil, let sure = lead?.sure, sure > 0 {
@@ -81,6 +90,7 @@ struct EarshotLiveActivity: Widget {
                 }
                 .font(.caption.weight(.semibold))
                 .frame(maxWidth: 96)
+                }
             } minimal: {
                 Image(systemName: leadSymbol(state))
                     .foregroundStyle(Color(hex: state.alarm?.tint ?? lead?.tint ?? 0x34C759))
@@ -97,14 +107,14 @@ struct EarshotLiveActivity: Widget {
     }
 
     private func islandTitle(_ state: State) -> String {
-        if let alarm = state.alarm { return alarm.name }
+        if let alarm = state.alarm { return state.cooker?.alarmTitle ?? alarm.name }
         if state.summary != nil { return "Finished listening" }
         if let start = state.waitingUntil { return "Starts at \(start.formatted(date: .omitted, time: .shortened))" }
         return state.now.first?.name ?? "Quiet around you"
     }
 
     private func islandDetail(_ state: State) -> String {
-        if let alarm = state.alarm { return countLine(alarm) }
+        if let alarm = state.alarm { return state.cooker?.alarmDetail ?? countLine(alarm) }
         if let summary = state.summary { return summary.headline }
         if state.waitingUntil != nil, let end = state.endsAt {
             return "Listens until \(end.formatted(date: .omitted, time: .shortened))"
@@ -183,8 +193,12 @@ private struct LockScreen: View {
                 }
             }
 
+            if let cooker = state.cooker {
+                CookerStrip(info: cooker)
+            } else {
             if state.now.count > 1 { AlsoLine(others: Array(state.now.dropFirst())) }
             if !state.recent.isEmpty { RecentLine(recent: state.recent) }
+            }
         }
         .padding(16)
     }
@@ -258,19 +272,23 @@ private struct CounterRing: View {
 
 private struct AlarmBanner: View {
     let alarm: Item
+    var cooker: CookerActivityInfo?
 
     var body: some View {
+        VStack(spacing: 10) {
         HStack(spacing: 14) {
             Image(systemName: alarm.symbol).font(.title.weight(.bold))
             VStack(alignment: .leading, spacing: 2) {
-                Text(alarm.name).font(.title3.weight(.bold))
-                Text(countLine(alarm)).font(.subheadline.weight(.medium)).opacity(0.9)
+                Text(cooker?.alarmTitle ?? alarm.name).font(.title3.weight(.bold))
+                Text(cooker?.alarmDetail ?? countLine(alarm)).font(.subheadline.weight(.medium)).opacity(0.9)
             }
             Spacer()
             Button(intent: StopAlarmIntent()) {
                 Text("Stop alarm").font(.subheadline.weight(.bold))
             }
             .tint(.white)
+        }
+            if let minutes = cooker?.timerMinutes, minutes > 0 { CookerTimerButton(minutes: minutes) }
         }
         .foregroundStyle(.white)
         .padding(16)

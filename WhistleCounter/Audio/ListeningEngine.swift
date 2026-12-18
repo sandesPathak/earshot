@@ -57,6 +57,8 @@ final class ListeningEngine {
     }
 
     let knownLabels = AudioPipeline.knownSoundLabels()
+    /// Cooker mode: dish presets, low-flame timer, spoken counts (ListeningEngine+Cooker.swift).
+    let cooker = CookerController()
 
     @ObservationIgnored private let pipeline: AudioPipeline
     @ObservationIgnored private let mic: MicCapture
@@ -97,6 +99,7 @@ final class ListeningEngine {
         surroundings.muted = mutedSounds
         pushSettings()
         liveActivity.endAll()
+        connectCooker()
     }
 
     // MARK: Listening
@@ -149,6 +152,7 @@ final class ListeningEngine {
         isListening = true
         startedAt = Date()
         health.begin()
+        cookerSessionStarted()
         addLog("Started listening")
         liveActivity.show(activityState)
         EventRecorder.shared.record("start", ["trackers": trackers.map(\.soundID)])
@@ -172,6 +176,7 @@ final class ListeningEngine {
     /// listened to, saves a summary and shows it.
     func stop() {
         stopAlarm()
+        cooker.sessionEnded()
         scheduleTask?.cancel()
         scheduleTask = nil
         guard isActive else { return }
@@ -211,6 +216,7 @@ final class ListeningEngine {
 
     func stopAlarm() {
         alarm.stop()
+        cooker.alarmStopped()
         if let id = ringing, let i = trackers.firstIndex(where: { $0.id == id }) {
             trackers[i].alarmDone = true
         }
@@ -290,6 +296,7 @@ final class ListeningEngine {
         surroundings.note(SoundCatalog.cookerWhistleID, at: Date())
         syncLiveActivity()
         if let i = trackers.firstIndex(where: { $0.sound.usesWhistleDetector }) {
+            guard cookerShouldCount(i) else { return }
             record(event: i)
         } else if let offer = suggester.whistleHeard(tracked: trackedSoundIDs, at: Date()) {
             offerSuggestion(offer)
@@ -346,10 +353,22 @@ final class ListeningEngine {
         fireCount += 1
         addLog("\(sound.name): \(tracker.countLine)")
         EventRecorder.shared.record("event", ["sound": sound.id, "count": tracker.count])
-
         let decision = AlertDecision.decide(for: tracker, at: Date(), lastAlert: lastAlerts[tracker.id],
                                             alarmBusy: ringing != nil)
         if decision.alerted { lastAlerts[tracker.id] = Date() }
+        // Cooker mode handles its own alarms and messages, within the same quiet hours and cooldown.
+        if sound.usesWhistleDetector, let target = tracker.mode.target {
+            switch decision {
+            case .alarmSilenced:
+                trackers[i].alarmDone = true
+                cooker.counted(count: tracker.count, target: target)
+            case .countOnly:
+                cooker.counted(count: tracker.count, target: target)
+            case .ringAlarm, .notify:
+                recordCooker(tracker, target: target)
+            }
+            return
+        }
         switch (decision, tracker.mode) {
         case (.alarmSilenced, _):
             trackers[i].alarmDone = true
@@ -372,6 +391,15 @@ final class ListeningEngine {
         case (.notify, .silent):
             break
         }
+    }
+
+    /// Rings the full alarm outside the count rules: cooker mode's target, ring-again and timer.
+    func ringAlarm(for id: Tracker.ID, alert: String, body: String) {
+        ringing = id
+        alarm.start()
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        liveActivity.update(activityState, alert: alert)
+        Notifier.shared.post(title: alert, body: body, urgent: true)
     }
 
     private func offerSuggestion(_ sound: CatalogSound) {
@@ -417,9 +445,9 @@ final class ListeningEngine {
                                            detail: $0.detail, at: $0.lastHeard, sure: Int($0.peak * 100),
                                            kind: kind($0.labels.max { $0.value < $1.value }?.key ?? "", $0.sound))
         }
-        return .init(startedAt: startedAt ?? Date(), now: Array(now), recent: Array(recent),
-                     items: Array(trackers.prefix(4).map(item)), alarm: tracker(ringing).map(item),
-                     endsAt: schedule?.end, checkedAt: health.checkedAt ?? Date())
+        return withCookerInfo(.init(startedAt: startedAt ?? Date(), now: Array(now), recent: Array(recent),
+                                    items: Array(trackers.prefix(4).map(item)), alarm: tracker(ringing).map(item),
+                                    endsAt: schedule?.end, checkedAt: health.checkedAt ?? Date()))
     }
 
     private func waitingState(_ schedule: ListenSchedule) -> ListenActivityAttributes.ContentState {
@@ -445,7 +473,7 @@ final class ListeningEngine {
     }
 
     /// Pushes to the lock screen at most every 2 s; the classifier reports every 0.75 s.
-    private func syncLiveActivity() {
+    func syncLiveActivity() {
         guard isListening, !activityPushPending else { return }
         let wait = 2 - Date().timeIntervalSince(lastActivityPush)
         guard wait > 0 else {
@@ -515,6 +543,7 @@ final class ListeningEngine {
                     NowSound(sound: SoundCatalog.sound(id: "talking"), confidence: 0.72, source: .smallSpeaker, since: now,
                              label: "speech")]
         if name == "quiet" { rightNow = [] }
+        if name == "cooker" { loadCookerDemo(now) }
         if name != "idle" { liveActivity.start(activityState) }
         if name == "suggest" { suggestion = SoundCatalog.sound(id: "microwave") }
         if name == "alarm" {

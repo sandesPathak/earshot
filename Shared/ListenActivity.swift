@@ -54,6 +54,8 @@ struct ListenActivityAttributes: ActivityAttributes {
         var summary: Wrap? = nil
         /// When listening was last confirmed working: the lock screen's "Checked 12:03".
         var checkedAt: Date? = nil
+        /// Cooker mode: dish, progress, low-flame timer (CookerActivity.swift).
+        var cooker: CookerActivityInfo? = nil
     }
 
     /// What a finished session heard, left on the lock screen.
