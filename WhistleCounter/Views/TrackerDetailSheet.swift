@@ -66,6 +66,10 @@ struct TrackerDetailSheet: View {
                 WhistleTuning(engine: engine)
             }
 
+            if sound.id == "dog" {
+                CalmingSoundSection(trackerID: trackerID)
+            }
+
             if !tracker.times.isEmpty {
                 Section("This session") {
                     ForEach(Array(tracker.times.enumerated().reversed()), id: \.offset) { n, time in

@@ -4,7 +4,11 @@ import WidgetKit
 
 @main
 struct EarshotWidgetBundle: WidgetBundle {
-    var body: some Widget { EarshotLiveActivity() }
+    var body: some Widget {
+        EarshotLiveActivity()
+        EarshotStatusWidget()
+        EarshotControl()
+    }
 }
 
 typealias Heard = ListenActivityAttributes.Heard

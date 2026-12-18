@@ -71,6 +71,10 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     let moments: [Moment]
     /// Times listening wasn't working. Nil in summaries saved before gaps were recorded.
     var gaps: [ListeningGap]? = nil
+    /// Added later, so optional: summaries saved before them still decode. See SessionInsights.swift.
+    var tags: [String]?
+    /// Every time a sound was heard, for the sound diary export (capped per session).
+    var events: [SessionEvent]?
 
     struct Moment: Codable, Equatable, Identifiable {
         var id = UUID()

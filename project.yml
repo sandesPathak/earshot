@@ -23,8 +23,17 @@ targets:
         NSSupportsLiveActivities: true
         NSAlarmKitUsageDescription: "Rings the cooker alarm and the low-flame timer even when the phone is on silent or in a Focus."
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSHomeKitUsageDescription: "Only if you turn on “Flash a light”: Earshot flashes the light you pick when an alert goes off. Nothing else in your home is read or changed."
+    entitlements:
+      path: WhistleCounter/WhistleCounter.entitlements
+      properties:
+        # Shares the widget snapshot with the widget extension.
+        com.apple.security.application-groups: [group.com.san.whistlecounter]
+        # To drop HomeKit (e.g. if signing refuses it), delete this line and EARSHOT_HOMEKIT below.
+        com.apple.developer.homekit: true
     settings:
       base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) EARSHOT_HOMEKIT
         PRODUCT_BUNDLE_IDENTIFIER: com.san.whistlecounter
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
@@ -40,6 +49,10 @@ targets:
         CFBundleDisplayName: Earshot
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: WhistleLiveActivity/WhistleLiveActivity.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.san.whistlecounter]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.san.whistlecounter.liveactivity

@@ -10,6 +10,8 @@ struct SettingsSheet: View {
             Form {
                 WhistleTuning(engine: engine)
 
+                AlertLightSection()
+
                 Section {
                     LabeledContent("Start listening", value: "“Start Earshot”")
                     LabeledContent("Check a count", value: "“Check Earshot”")

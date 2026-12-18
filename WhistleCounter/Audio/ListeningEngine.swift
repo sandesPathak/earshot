@@ -67,6 +67,8 @@ final class ListeningEngine {
     @ObservationIgnored private var gates: [Tracker.ID: EventGate] = [:]
     @ObservationIgnored private var suggester = Suggester()
     private var surroundings = SurroundingsLog()
+    /// Every time a sound was heard this session, saved with the summary for the sound diary.
+    @ObservationIgnored private var diary = EventDiary()
     @ObservationIgnored private var lastActivityPush = Date.distantPast
     @ObservationIgnored private var activityPushPending = false
     @ObservationIgnored private var lastLevelRecord = Date.distantPast
@@ -148,6 +150,7 @@ final class ListeningEngine {
         gates = [:]
         lastAlerts = [:]
         surroundings.clear()
+        diary = EventDiary()
         rightNow = []
         isListening = true
         startedAt = Date()
@@ -206,7 +209,16 @@ final class ListeningEngine {
 
     private func makeSummary(gaps: [ListeningGap]) -> SessionSummary? {
         guard let startedAt, Date().timeIntervalSince(startedAt) >= 3 else { return nil }
-        return SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers, gaps: gaps)
+        var summary = SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers, gaps: gaps)
+        summary.events = diary.events(excluding: mutedSounds)
+        return summary
+    }
+
+    /// Saves the tags the user picked for a past session ("alcohol", "window open").
+    func setTags(_ tags: [String], for id: SessionSummary.ID) {
+        guard let i = summaries.firstIndex(where: { $0.id == id }) else { return }
+        summaries[i].tags = tags
+        SummaryStore.save(summaries)
     }
 
     func deleteSummary(_ id: SessionSummary.ID) {
@@ -294,6 +306,7 @@ final class ListeningEngine {
     private func handleWhistle() {
         EventRecorder.shared.record("whistle", ["peakHz": Int(level.peakHz)])
         surroundings.note(SoundCatalog.cookerWhistleID, at: Date())
+        diary.note(SoundCatalog.cookerWhistleID, at: Date())
         syncLiveActivity()
         if let i = trackers.firstIndex(where: { $0.sound.usesWhistleDetector }) {
             guard cookerShouldCount(i) else { return }
@@ -315,6 +328,7 @@ final class ListeningEngine {
         let musicOrVoice = confidences.contains { Self.musicAndVoiceLabels.contains($0.key) && $0.value >= 0.5 }
         let source = musicOrVoice ? level.source : .unknown
         let heardIDs = surroundings.feed(confidences, source: source, at: now)
+        diary.note(heardIDs, at: now)
         rightNow = heardIDs.prefix(3).map { id in
             let sound = SoundCatalog.sound(id: id)
             let best = sound.labels.compactMap { label in confidences[label].map { (label, $0) } }
@@ -563,6 +577,7 @@ final class ListeningEngine {
             for i in trackers.indices { trackers[i].resetSession() }
             liveActivity.start(waitingState(schedule!))
         }
+        if name == "history" { summaries = DemoHistory.make(now: now); isListening = false; rightNow = [] }
         if name == "summary" || name == "ended" || name == "gaps" {
             let summary = SessionSummary.make(start: now.addingTimeInterval(-8 * 3600 + 120), end: now,
                                               timeline: Self.demoNight(now), trackers: [trackers[0], trackers[3]],
