@@ -60,6 +60,8 @@ struct SummaryView: View {
                     }
                 }
 
+                SessionTagsCard(summaryID: summary.id)
+
                 if !summary.moments.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader("When")
@@ -185,6 +187,7 @@ struct PastSessionsSection: View {
                         }
                     }
                 }
+                InsightsLinks(engine: engine)
             }
         }
     }

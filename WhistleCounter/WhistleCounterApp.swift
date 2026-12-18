@@ -7,6 +7,7 @@ struct WhistleCounterApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(engine: engine)
+                .task { await InsightsSetup.start(engine) }
                 .task {
                     // Test hooks: `-resetlog` clears the event log, `-autostart` starts listening on launch.
                     let args = ProcessInfo.processInfo.arguments

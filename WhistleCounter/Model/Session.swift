@@ -69,6 +69,10 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     let counters: [Counter]
     /// Sounds from the catalog (doorbell, baby, smoke...) with the time each happened.
     let moments: [Moment]
+    /// Added later, so optional: summaries saved before them still decode. See SessionInsights.swift.
+    var tags: [String]?
+    /// Every time a sound was heard, for the sound diary export (capped per session).
+    var events: [SessionEvent]?
 
     struct Moment: Codable, Equatable, Identifiable {
         var id = UUID()
