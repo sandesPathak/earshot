@@ -39,8 +39,11 @@ struct SettingsSheet: View {
                     }
                 }
 
+                ClipSettingsSection()
+                RemoteAlertsRow()
+
                 Section {
-                    Text("Sounds are recognised on this phone. Nothing is recorded or sent anywhere.")
+                    Text("Sounds are recognised on this phone. Nothing is recorded or sent anywhere unless you turn on sound clips or alerts to another phone above.")
                         .font(.subheadline)
                 } header: {
                     Text("Privacy")

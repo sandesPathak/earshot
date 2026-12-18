@@ -20,8 +20,15 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sends alerts to a webhook or ntfy server on your home network, if you set one up.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere.</string>
+	<string>Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone. Nothing is recorded or sent unless you turn on sound clips or alerts in Settings.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

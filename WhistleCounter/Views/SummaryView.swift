@@ -28,6 +28,9 @@ struct SummaryView: View {
                     Text(summary.headline)
                         .font(.title3.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
+                    if let loudest = summary.loudest {
+                        Text("Loudest: \(loudest.line)").font(.subheadline).foregroundStyle(.secondary)
+                    }
                 }
                 .padding(.horizontal, 4)
 
@@ -71,6 +74,7 @@ struct SummaryView: View {
                                         .foregroundStyle(.secondary)
                                         .frame(width: 64, alignment: .leading)
                                     row(moment.sound, title: moment.sound.name, detail: moment.detail, padded: false)
+                                    ClipPlayButton(clipID: moment.clipID).padding(.trailing, 16)
                                 }
                                 .padding(.leading, 16)
                             }
