@@ -18,7 +18,10 @@ targets:
       properties:
         CFBundleDisplayName: Earshot
         UILaunchScreen: {}
-        NSMicrophoneUsageDescription: "Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere."
+        NSMicrophoneUsageDescription: "Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone. Nothing is recorded or sent unless you turn on sound clips or alerts in Settings."
+        NSLocalNetworkUsageDescription: "Sends alerts to a webhook or ntfy server on your home network, if you set one up."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UIBackgroundModes: [audio]
         NSSupportsLiveActivities: true
         NSAlarmKitUsageDescription: "Rings the cooker alarm and the low-flame timer even when the phone is on silent or in a Focus."

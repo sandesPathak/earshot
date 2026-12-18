@@ -77,6 +77,8 @@ final class ListeningEngine {
     @ObservationIgnored private let health = ListeningHealth()
     /// When each tracker last rang or notified, for its cooldown.
     @ObservationIgnored private var lastAlerts: [Tracker.ID: Date] = [:]
+    /// Sound clips, alerts to another phone and loudness (see EventHooks).
+    @ObservationIgnored private let hooks = EventHooks()
 
     init() {
         let pipeline = AudioPipeline()
@@ -102,6 +104,7 @@ final class ListeningEngine {
         pushSettings()
         liveActivity.endAll()
         connectCooker()
+        hooks.attach(to: pipeline) { [weak self] in self?.addLog($0) }
     }
 
     // MARK: Listening
@@ -151,6 +154,7 @@ final class ListeningEngine {
         lastAlerts = [:]
         surroundings.clear()
         diary = EventDiary()
+        hooks.sessionStarted()
         rightNow = []
         isListening = true
         startedAt = Date()
@@ -209,7 +213,8 @@ final class ListeningEngine {
 
     private func makeSummary(gaps: [ListeningGap]) -> SessionSummary? {
         guard let startedAt, Date().timeIntervalSince(startedAt) >= 3 else { return nil }
-        var summary = SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers, gaps: gaps)
+        var summary = SessionSummary.make(start: startedAt, end: Date(), timeline: timeline, trackers: trackers,
+                                          gaps: gaps, clipIDs: hooks.clipIDsByHappening)
         summary.events = diary.events(excluding: mutedSounds)
         return summary
     }
@@ -257,7 +262,7 @@ final class ListeningEngine {
     func adjust(_ id: Tracker.ID, by delta: Int) {
         guard let i = trackers.firstIndex(where: { $0.id == id }) else { return }
         if delta > 0 {
-            record(event: i)
+            record(event: i, manual: true)
         } else if !trackers[i].times.isEmpty {
             trackers[i].times.removeLast()
         }
@@ -304,9 +309,11 @@ final class ListeningEngine {
     // MARK: Events
 
     private func handleWhistle() {
+        guard !hooks.ignoringPlayback else { return }
         EventRecorder.shared.record("whistle", ["peakHz": Int(level.peakHz)])
-        surroundings.note(SoundCatalog.cookerWhistleID, at: Date())
+        surroundings.note(SoundCatalog.cookerWhistleID, at: Date(), peakDb: hooks.recentPeakDb())
         diary.note(SoundCatalog.cookerWhistleID, at: Date())
+        hooks.timelineUpdated(timeline)
         syncLiveActivity()
         if let i = trackers.firstIndex(where: { $0.sound.usesWhistleDetector }) {
             guard cookerShouldCount(i) else { return }
@@ -318,6 +325,7 @@ final class ListeningEngine {
 
     private func handleSounds(_ confidences: [String: Double]) {
         health.soundsArrived()
+        guard !hooks.ignoringPlayback else { return }
         hearingNow = confidences.filter { $0.value >= 0.15 && $0.key != "silence" }
             .sorted { $0.value > $1.value }.prefix(6)
             .map { HeardSound(label: $0.key, confidence: $0.value) }
@@ -327,8 +335,9 @@ final class ListeningEngine {
         let now = Date()
         let musicOrVoice = confidences.contains { Self.musicAndVoiceLabels.contains($0.key) && $0.value >= 0.5 }
         let source = musicOrVoice ? level.source : .unknown
-        let heardIDs = surroundings.feed(confidences, source: source, at: now)
+        let heardIDs = surroundings.feed(confidences, source: source, at: now, peakDb: hooks.recentPeakDb(at: now))
         diary.note(heardIDs, at: now)
+        hooks.timelineUpdated(timeline, at: now)
         rightNow = heardIDs.prefix(3).map { id in
             let sound = SoundCatalog.sound(id: id)
             let best = sound.labels.compactMap { label in confidences[label].map { (label, $0) } }
@@ -359,7 +368,9 @@ final class ListeningEngine {
         }
     }
 
-    private func record(event i: Int) {
+    /// `manual` for the + button: it counts, but saves no clip and sends no alert.
+    private func record(event i: Int, manual: Bool = false) {
+        let ringingBefore = ringing
         trackers[i].times.append(Date())
         let tracker = trackers[i]
         let sound = tracker.sound
@@ -405,6 +416,9 @@ final class ListeningEngine {
         case (.notify, .silent):
             break
         }
+        guard !manual else { return }
+        hooks.trackerCounted(tracker, alarm: ringing == tracker.id && ringingBefore != tracker.id,
+                             happeningID: timeline.first { $0.soundID == tracker.soundID }?.id)
     }
 
     /// Rings the full alarm outside the count rules: cooker mode's target, ring-again and timer.
@@ -428,6 +442,7 @@ final class ListeningEngine {
     private func handleLevel(_ reading: LevelReading) {
         level = reading
         health.audioArrived()
+        hooks.levelChanged(reading)
         guard Date().timeIntervalSince(lastLevelRecord) >= 0.5 else { return }
         lastLevelRecord = Date()
         var fields: [String: Any] = ["aboveFloorDb": Int(reading.bandDb - reading.floorDb),
@@ -540,8 +555,8 @@ final class ListeningEngine {
             if confidences.isEmpty {
                 surroundings.note(SoundCatalog.cookerWhistleID, at: now.addingTimeInterval(offset))
             } else {
-                surroundings.feed(confidences, source: source, at: now.addingTimeInterval(offset))
-                surroundings.feed(confidences, source: source, at: now.addingTimeInterval(offset + 0.75))
+                surroundings.feed(confidences, source: source, at: now.addingTimeInterval(offset), peakDb: -36)
+                surroundings.feed(confidences, source: source, at: now.addingTimeInterval(offset + 0.75), peakDb: -36)
             }
         }
         twiceDemo(["engine_idling": 0.84, "engine": 0.7], at: now.addingTimeInterval(-500))
@@ -549,6 +564,7 @@ final class ListeningEngine {
             surroundings.feed(["music": 0.88].merging(t > -3 ? ["speech": 0.72] : [:]) { a, _ in a }, source: .smallSpeaker,
                               at: now.addingTimeInterval(t))
         }
+        _ = hooks.demoClips(for: timeline)
         hearingNow = [HeardSound(label: "music", confidence: 0.88), HeardSound(label: "speech", confidence: 0.72),
                       HeardSound(label: "television", confidence: 0.41), HeardSound(label: "cat_meow", confidence: 0.22),
                       HeardSound(label: "engine_idling", confidence: 0.17)]
@@ -579,9 +595,11 @@ final class ListeningEngine {
         }
         if name == "history" { summaries = DemoHistory.make(now: now); isListening = false; rightNow = [] }
         if name == "summary" || name == "ended" || name == "gaps" {
+            let night = Self.demoNight(now)
             let summary = SessionSummary.make(start: now.addingTimeInterval(-8 * 3600 + 120), end: now,
-                                              timeline: Self.demoNight(now), trackers: [trackers[0], trackers[3]],
-                                              gaps: name == "gaps" ? ListeningGap.demo(end: now) : [])
+                                              timeline: night, trackers: [trackers[0], trackers[3]],
+                                              gaps: name == "gaps" ? ListeningGap.demo(end: now) : [],
+                                              clipIDs: hooks.demoClips(for: night))
             summaries = [summary] + summaries.filter { $0.headline != summary.headline }
             isListening = false
             rightNow = []
@@ -591,8 +609,8 @@ final class ListeningEngine {
     }
 
     private func twiceDemo(_ c: [String: Double], at date: Date) {
-        surroundings.feed(c, source: .unknown, at: date)
-        surroundings.feed(c, source: .unknown, at: date.addingTimeInterval(0.75))
+        surroundings.feed(c, source: .unknown, at: date, peakDb: -48)
+        surroundings.feed(c, source: .unknown, at: date.addingTimeInterval(0.75), peakDb: -48)
     }
 
     /// A made-up night for screenshots: snoring on and off, a dog, a door, a phone.
@@ -601,7 +619,8 @@ final class ListeningEngine {
         let start = end.addingTimeInterval(-8 * 3600)
         func feed(_ label: String, at minutes: Double, for length: Double = 0) {
             for t in stride(from: 0, through: max(length * 60, 0.75), by: 0.75) {
-                log.feed([label: 0.9], source: .unknown, at: start.addingTimeInterval(minutes * 60 + t))
+                log.feed([label: 0.9], source: .unknown, at: start.addingTimeInterval(minutes * 60 + t),
+                         peakDb: label == "dog_bark" ? -24 : -55)
             }
         }
         feed("snoring", at: 70, for: 40); feed("snoring", at: 200, for: 32)

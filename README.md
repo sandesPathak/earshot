@@ -1,6 +1,6 @@
 # Earshot
 
-**Your iPhone, listening for you.** Earshot counts pressure cooker whistles, rings an alarm on the last one, and tells you what's happening around you: the doorbell, a baby crying, a dog barking, a car engine outside. Everything is worked out on the phone. Nothing is recorded or sent anywhere.
+**Your iPhone, listening for you.** Earshot counts pressure cooker whistles, rings an alarm on the last one, and tells you what's happening around you: the doorbell, a baby crying, a dog barking, a car engine outside. Everything is worked out on the phone. Nothing is recorded or sent anywhere unless you turn that on.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="230" alt="Home screen: what Earshot hears right now, with every guess and how sure it is">
@@ -38,6 +38,9 @@ Then it grew. If the phone is already listening, it can tell you about the doorb
 - **Keeps going with the phone locked.** The lock screen and Dynamic Island show the main sound, the other sounds in the room, recent sounds with their times, and your counts. A ringing alarm has a **Stop alarm** button right on the lock screen.
 - **Guesses whether a sound came from a speaker.** For music and voices, it estimates whether they're live or coming from a phone or small speaker.
 - **Siri:** *"Start Earshot"*, *"Check Earshot"*, *"Stop Earshot"*.
+- **Says how loud it was.** Each sound shows its loudest moment, e.g. *"Loud, about 75 dB"*, and every summary names the loudest moment of the session (*"Loudest: dog barking at 2:13 AM, very loud"*). The phone's mic isn't calibrated, so the dB figure is approximate (see *How it works*).
+- **Sound clips, if you want them (off by default).** Earshot can keep about 10 seconds of audio around each new sound, from 4 s before to 6 s after, so you can replay it and hear whether it was crying or a sneeze. Play them from the sound's details or from a summary. At most one clip per sound a minute, at most 200 clips or 100 MB, and they're deleted after 1, 7 or 30 days (7 by default).
+- **Alerts to another phone (off by default).** Sends a short text, never audio, when an alarm rings, when a counted sound is heard, or when a safety sound (smoke alarm, glass breaking, siren) is heard. It uses free services and needs no account with Apple: [ntfy](https://ntfy.sh) (install the free app on the other phone and subscribe to your topic), a Telegram bot, or any webhook, such as Home Assistant's. There's a *Send test* button; a failed alert is retried once and then noted in the Activity log.
 
 <p align="center">
   <img src="docs/screenshots/sound-detail.png" width="230" alt="Details for one sound: when it was heard and the recognizer's guesses">
@@ -70,6 +73,8 @@ The steady-pitch rule is what stops a smoke alarm's warble or a voice from count
 
 **Speaker estimate** (`PlaybackEstimator.swift`). Phone and laptop speakers can't play much bass. Earshot compares the 60–250 Hz band with the 250–4000 Hz band while music or voices are playing, and labels the result *"from a phone or small speaker"* when the bass is missing. It's a rough guess, and the app says so.
 
+**Loudness** (`Loudness.swift`). The pipeline measures the level in dB relative to the mic's full scale (dBFS). With the audio session in measurement mode (no automatic gain), an iPhone reaches full scale at roughly 110 dB SPL, so Earshot adds 110: a quiet bedroom reads about 35 dB and normal talking about 65 dB. The bands are *quiet* under 50 dB, *moderate* under 70, *loud* under 85 and *very loud* from 85. Expect any one phone to be 5 to 10 dB off, which is why the app rounds to 5 dB and says "about".
+
 **Background listening.** The app uses the `audio` background mode, and the Live Activity is updated at most every 2 seconds. If the recognizer fails, it's rebuilt straight away, and after repeated failures it backs off for 5 seconds; it never gives up for good. iOS doesn't let a background app switch the microphone on later, so a scheduled session turns the mic on straight away and pauses all analysis until the start time.
 
 ## Build and run
@@ -87,7 +92,7 @@ cd earshot
 
 The Xcode project and folders are still called `WhistleCounter`, its name before it could hear more than whistles.
 
-The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`.
+The simulator can't do live listening. To see the screens with sample data, launch a Debug build with `-demo listening`. Other demo modes: `idle`, `quiet`, `suggest`, `alarm`, `waiting`, `summary`. Add `-democlips` to save made-up sound clips for the demo sounds.
 
 ## Tests
 
@@ -96,11 +101,12 @@ xcodebuild test -project WhistleCounter.xcodeproj -scheme WhistleCounter \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-There are 43 unit tests:
+There are 103 unit tests:
 - **Whistle detector:** fed generated whistles, voices, a smoke alarm with echo, a mixer grinder and a whole three-whistle cooking session.
 - **Recognizer:** streamed real audio to check it keeps producing results and recognises a phone ringing.
 - **Logic:** the evidence rules, scheduling, summaries and tracker counting.
 - **Sound list:** every listed sound uses a name Apple's recognizer knows, and every icon exists.
+- **Clips, alerts and loudness:** the rolling buffer's clip window, clip limits and clean-up (on real files in a temporary folder), the AAC file, the ntfy, Telegram and webhook requests (with a fake network), the retry, the loudness bands, and that summaries and settings saved by older versions still load.
 
 `TestSounds/` holds the generated clips. To regenerate them, run `swift Tools/make_test_sounds.swift`.
 
@@ -125,7 +131,10 @@ Issues and pull requests are welcome.
 
 ## Privacy
 
-Audio is analysed on the phone as it arrives and then thrown away. Nothing is recorded, uploaded or tracked. The only things saved are your sound list, your settings and your session summaries, all on the phone.
+Audio is analysed on the phone as it arrives and then thrown away. Nothing is recorded, uploaded or tracked unless you turn on one of the two features below. Otherwise the only things saved are your sound list, your settings and your session summaries, all on the phone.
+
+- **Sound clips** are off by default. When you turn them on, Earshot keeps the last 12 seconds of audio in memory and saves about 10 seconds around each new sound as a small file in the app's own storage. Clips stay on the phone, are left out of iCloud and computer backups, and are deleted after 7 days (or 1 or 30, your choice). *Settings › Sound clips* shows the space they use and has *Delete all clips*. Turning clips off frees the memory straight away.
+- **Alerts to another phone** are off by default. When you turn them on, Earshot sends a short text such as *"Earshot heard: smoke alarm, at 2:13 AM"* through the service you choose (ntfy, Telegram or your own webhook). Audio is never sent. A Telegram bot token is kept in the phone's Keychain. Anyone who knows an ntfy topic can read it, so the app suggests a hard-to-guess one.
 
 ## License
 

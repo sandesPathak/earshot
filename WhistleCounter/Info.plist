@@ -24,8 +24,15 @@
 	<string>Rings the cooker alarm and the low-flame timer even when the phone is on silent or in a Focus.</string>
 	<key>NSHomeKitUsageDescription</key>
 	<string>Only if you turn on “Flash a light”: Earshot flashes the light you pick when an alert goes off. Nothing else in your home is read or changed.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sends alerts to a webhook or ntfy server on your home network, if you set one up.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone and never recorded or sent anywhere.</string>
+	<string>Listens for the sounds you choose, like cooker whistles or the doorbell. Audio is analysed on your phone. Nothing is recorded or sent unless you turn on sound clips or alerts in Settings.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

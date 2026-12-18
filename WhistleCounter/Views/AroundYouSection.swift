@@ -147,11 +147,16 @@ struct HappeningSheet: View {
                         $0.formatted(date: .omitted, time: .standard)
                     }.joined(separator: "\n"))
                 }
+                if let loudness = h.loudnessLine {
+                    LabeledContent("Loudest", value: loudness)
+                }
                 if h.source != .unknown {
                     LabeledContent("Seemed to come from",
                                    value: h.source == .smallSpeaker ? "A phone or small speaker" : "The room, or a big speaker")
                 }
             }
+
+            HappeningClipSection(happeningID: h.id)
 
             if !h.labels.isEmpty {
                 Section {

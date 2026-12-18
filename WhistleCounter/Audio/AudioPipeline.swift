@@ -10,6 +10,8 @@ struct LevelReading: Equatable {
     var totalDb: Float = -120
     var source: SoundSource = .unknown
     var bassToMidDb: Float?
+    /// The loudest `totalDb` since the last reading, so short sounds aren't missed between readings.
+    var peakTotalDb: Float = -120
 }
 
 struct HeardSound: Identifiable, Equatable {
@@ -30,6 +32,8 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
     var onSounds: (@MainActor ([String: Double]) -> Void)?
     /// The classifier failed and is being rebuilt, so sounds aren't recognised for a moment.
     var onClassifierRestart: (@MainActor () -> Void)?
+    /// Rolling audio for sound clips; empty unless clips are turned on.
+    let clipTap = ClipTap()
 
     private let queue = DispatchQueue(label: "whistlecounter.audio", qos: .userInitiated)
     private let spectrum = SpectrumAnalyzer(fftSize: 2048)
@@ -40,6 +44,7 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
     private var pending: [Float] = []
     private var sampleRate: Double = 48_000
     private var framesSinceLevelPublish = 0
+    private var loudestSincePublish: Float = -120
     private var streamAnalyzer: SNAudioStreamAnalyzer?
     private var format: AVAudioFormat?
     /// Our own running sample count: the classifier needs positions that are continuous.
@@ -126,6 +131,7 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
             guard !self.paused else { return }
             self.streamAnalyzer?.analyze(copy, atAudioFramePosition: self.framePosition)
             self.framePosition += AVAudioFramePosition(copy.frameLength)
+            self.clipTap.append(copy)
             let channel = copy.floatChannelData![0]
             self.pending.append(contentsOf: UnsafeBufferPointer(start: channel, count: Int(copy.frameLength)))
             self.drainPending()
@@ -144,6 +150,7 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
                 publish { $0.onWhistle?() }
             }
             framesSinceLevelPublish += 1
+            loudestSincePublish = max(loudestSincePublish, frame.totalDb)
             if framesSinceLevelPublish >= 4 {
                 framesSinceLevelPublish = 0
                 let floor = detector.noiseFloorDb ?? frame.bandDb
@@ -151,7 +158,8 @@ final class AudioPipeline: NSObject, SNResultsObserving, @unchecked Sendable {
                                            thresholdDb: detector.thresholdDb ?? floor,
                                            peakHz: frame.peakHz, isWhistling: detector.isWhistling,
                                            totalDb: frame.totalDb, source: source,
-                                           bassToMidDb: playback.medianBassToMidDb)
+                                           bassToMidDb: playback.medianBassToMidDb, peakTotalDb: loudestSincePublish)
+                loudestSincePublish = -120
                 publish { $0.onLevel?(reading) }
             }
         }

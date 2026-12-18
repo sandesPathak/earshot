@@ -15,6 +15,9 @@ struct Happening: Identifiable, Equatable {
     var times: [Date] = []
     /// The recognizer's labels behind this row, with the highest confidence each reached.
     var labels: [String: Double] = [:]
+    /// The loudest level (dBFS) while it was heard, and when. See `Loudness`.
+    var loudestDb: Float?
+    var loudestAt: Date?
 
     var sound: CatalogSound { SoundCatalog.sound(id: soundID) }
     var duration: TimeInterval { heardFor }
@@ -92,7 +95,8 @@ struct SurroundingsLog {
 
     /// Returns the sound IDs heard in this result, surest first.
     @discardableResult
-    mutating func feed(_ confidences: [String: Double], source: SoundSource, at now: Date) -> [String] {
+    mutating func feed(_ confidences: [String: Double], source: SoundSource, at now: Date,
+                       peakDb: Float? = nil) -> [String] {
         // A gap in results (the recognizer restarting) makes old evidence stale.
         if let last = lastResult, now.timeIntervalSince(last) > 2 { evidence = [:] }
         lastResult = now
@@ -120,12 +124,13 @@ struct SurroundingsLog {
                     && (passed[id]?.values.max() ?? 0) >= safetyConfidence
                 return strongEnough || (evidence[id]?.filter { $0 }.count ?? 0) >= 2
             }
-        for id in heard { note(id, source: source, at: now, labels: passed[id] ?? [:]) }
+        for id in heard { note(id, source: source, at: now, labels: passed[id] ?? [:], peakDb: peakDb) }
         return heard
     }
 
     /// Records a sound, from the recognizer or detected another way (the whistle detector).
-    mutating func note(_ soundID: String, source: SoundSource = .unknown, at now: Date, labels: [String: Double] = [:]) {
+    mutating func note(_ soundID: String, source: SoundSource = .unknown, at now: Date, labels: [String: Double] = [:],
+                       peakDb: Float? = nil) {
         if let i = entries.firstIndex(where: { $0.soundID == soundID }) {
             let gap = now.timeIntervalSince(entries[i].lastHeard)
             if gap <= continueWithin {
@@ -133,6 +138,7 @@ struct SurroundingsLog {
                 entries[i].lastHeard = now
                 if source != .unknown { entries[i].source = source }
                 entries[i].labels.merge(labels, uniquingKeysWith: max)
+                entries[i].raiseLoudness(to: peakDb, at: now)
                 return
             }
             if gap <= repeatWithin {
@@ -142,12 +148,13 @@ struct SurroundingsLog {
                 if entry.times.count < 30 { entry.times.append(now) }
                 if source != .unknown { entry.source = source }
                 entry.labels.merge(labels, uniquingKeysWith: max)
+                entry.raiseLoudness(to: peakDb, at: now)
                 entries.insert(entry, at: 0)
                 return
             }
         }
         entries.insert(Happening(soundID: soundID, started: now, lastHeard: now, source: source,
-                                 times: [now], labels: labels), at: 0)
+                                 times: [now], labels: labels, loudestDb: peakDb, loudestAt: peakDb.map { _ in now }), at: 0)
         if entries.count > maxEntries { entries.removeLast() }
     }
 

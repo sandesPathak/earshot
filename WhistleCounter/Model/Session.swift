@@ -75,12 +75,16 @@ struct SessionSummary: Codable, Identifiable, Equatable {
     var tags: [String]?
     /// Every time a sound was heard, for the sound diary export (capped per session).
     var events: [SessionEvent]?
+    /// The loudest sound of the session. Missing in summaries saved before it existed.
+    var loudest: Loudest? = nil
 
     struct Moment: Codable, Equatable, Identifiable {
         var id = UUID()
         let soundID: String
         let at: Date
         let detail: String
+        /// The sound clip saved for it, when sound clips are on.
+        var clipID: UUID? = nil
         var sound: CatalogSound { SoundCatalog.sound(id: soundID) }
     }
 
@@ -127,7 +131,8 @@ struct SessionSummary: Codable, Identifiable, Equatable {
 
     /// Builds the summary from the session's timeline and counters.
     static func make(start: Date, end: Date, timeline: [Happening], trackers: [Tracker],
-                     gaps: [ListeningGap] = []) -> SessionSummary {
+                     gaps: [ListeningGap] = [],
+                     clipIDs: [Happening.ID: UUID] = [:]) -> SessionSummary {
         var byID: [String: Item] = [:]
         for h in timeline {
             var item = byID[h.soundID] ?? Item(soundID: h.soundID, occurrences: 0, seconds: 0, first: h.started, last: h.lastHeard)
@@ -144,13 +149,14 @@ struct SessionSummary: Codable, Identifiable, Equatable {
             .filter { $0.sound.group != "Other" && $0.soundID != "talking" }
             .sorted { $0.started < $1.started }
             .prefix(30)
-            .map { Moment(soundID: $0.soundID, at: $0.started, detail: $0.detail) }
+            .map { Moment(soundID: $0.soundID, at: $0.started, detail: $0.detail, clipID: clipIDs[$0.id]) }
         let counters = trackers.filter { $0.count > 0 || $0.mode.target != nil }.map {
             Counter(soundID: $0.soundID, name: $0.sound.name, count: $0.count, target: $0.mode.target,
                     unit: $0.sound.units($0.mode.target ?? $0.count))
         }
         return SessionSummary(start: start, end: end, items: items, counters: counters, moments: Array(moments),
-                              gaps: gaps)
+                              gaps: gaps,
+                              loudest: Loudest.find(in: timeline))
     }
 }
 
